@@ -15,6 +15,7 @@ from .ledger import ROOT, Observation
 from .net import urlopen
 
 INPUTS = ROOT / "data" / "inputs.csv"
+PLACEHOLDER = "workbook $K/MW placeholder"
 
 
 def collect_inputs(cfg: dict) -> int:
@@ -59,9 +60,10 @@ def estimate(cfg: dict, company: str, row: dict, month: str, workbook_anchor: fl
     ec = cfg["estimates"]
     a = ec.get("anchors", {}).get(f"{company}/{row['product']}") or ec.get("anchors", {}).get(row["product"])
     if a:
-        anchor, unit, a_month, source = float(a["price"]), f"per {a['unit']}", a["month"], a["source"]
+        unit = "K per MW" if a["unit"] == "K per MW" else f"per {a['unit']}"
+        anchor, a_month, source = float(a["price"]), a["month"], a["source"]
     elif workbook_anchor:
-        anchor, unit, a_month, source = float(workbook_anchor), "K per MW", ec["anchor_month"], "workbook $K/MW column"
+        anchor, unit, a_month, source = float(workbook_anchor), "K per MW", ec["anchor_month"], PLACEHOLDER
     else:
         return None
 

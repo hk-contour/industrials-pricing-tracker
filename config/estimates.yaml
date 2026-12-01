@@ -17,6 +17,30 @@ estimates:
   # Anchors in the row's own unit, where a public reference exists. These override the workbook column.
   #   key = product key, or "COMPANY/product" for one company only
   anchors:
+    VRT/cdu:
+      price: 175000               # midpoint of $150-200K for Vertiv's Liebert XDU 1350 (1,350 kW in-row CDU)
+      unit: unit
+      month: 2025-02
+      source: Deep Fundamental, "Deep Dive - Liquid Cooling" (independent analyst note)
+      url: https://deepfundamental.substack.com/p/deep-dive-liquid-cooling
+    cdu:                          # ETN (Boyd) and SU FP (Motivair): no brand-specific figure found
+      price: 128                  # ~$32K for a 250 kW in-rack CDU in reviewed purchase orders = $128 per kW
+      unit: K per MW
+      month: 2026-08
+      source: Data Gravity purchase-order review (transacted small orders, not brand-specific)
+      url: https://www.datagravity.dev/p/how-much-does-an-nvidia-nvl72-cost
+    cold_plates:
+      price: 300                  # per CPU/GPU cold plate on NVIDIA GB300; rises to $400 on Vera Rubin (new design)
+      unit: cold plate
+      month: 2025-11
+      source: Morgan Stanley bill of materials, reported by Tom's Hardware
+      url: https://www.tomshardware.com/pc-components/cooling/cooling-system-for-a-single-nvidia-blackwell-ultra-nvl72-rack-costs-a-staggering-usd50-000-set-to-increase-to-usd56-000-with-next-generation-nvl144-racks
+    rdhx:                         # weak source: one consultancy-style blog figure
+      price: 17000
+      unit: door
+      month: 2026-08
+      source: StackedAI retrofit cost note ("RDHx enters at about $17K" per rack)
+      url: https://stackedai.net/liquid-cooling-retrofit-cost-legacy-data-center/
     chillers_crah:
       price: 1150                 # midpoint of $900-$1,400 per ton, air-cooled screw / mag-bearing, equipment only
       unit: ton
@@ -37,7 +61,9 @@ estimates:
     mv_switchgear_xfmr:       {copper: 0.15, steel: 0.12, aluminium: 0.02}
     lv_switchgear_busway_pdu: {copper: 0.20, steel: 0.10, aluminium: 0.03}
     integrated_power_modules: {copper: 0.12, steel: 0.12, aluminium: 0.02}
-    cdu:                      {copper: 0.08, steel: 0.10, aluminium: 0.03}
+    # CDU weights cut after checking against evidence: 1 MW-class CDU pricing was roughly flat per kW from
+    # Feb-25 (~$133/kW, CoolIT) to Aug-26 (~$128/kW, purchase orders) while metals rose sharply.
+    cdu:                      {copper: 0.05, steel: 0.03, aluminium: 0.02}
     cold_plates:              {copper: 0.35, steel: 0.00, aluminium: 0.05}
     rdhx:                     {copper: 0.15, steel: 0.10, aluminium: 0.10}
     chillers_crah:            {copper: 0.10, steel: 0.10, aluminium: 0.05}
@@ -48,3 +74,42 @@ estimates:
   # Announced actions the model should NOT apply (ids from data/observations.csv).
   exclude_letters:
     - 151df20583a1    # Eaton Jan-26 cuts were single-phase / endpoint UPS, not 3-phase data-centre UPS
+
+# Every published price point found for the rows with no observable price. Listed on the "Evidence" tab.
+# quality: A = transacted or primary; B = named analyst / bank estimate; C = market report or blog; X = direction only
+evidence:
+  - {date: 2025-02, product: cdu, company: VRT, figure: "$150-200K per unit", basis: "Vertiv Liebert 1350 series (1,350 kW in-row CDU)", quality: B,
+     source: "Deep Fundamental deep dive", url: "https://deepfundamental.substack.com/p/deep-dive-liquid-cooling",
+     quote: "its flagship Liebert 1350 series sells at $150-200K"}
+  - {date: 2025-02, product: cdu, company: MARKET, figure: "c.$140K per unit (c.$18K per rack); in-rack c.$20K per rack", basis: "CoolIT L2L CDU supporting up to 8 NVL72 racks", quality: B,
+     source: "Deep Fundamental deep dive", url: "https://deepfundamental.substack.com/p/deep-dive-liquid-cooling",
+     quote: "CoolIT’s L2L CDU that supports max 8 NVL72 racks sells at c.$140K, translating to c.$18K per rack"}
+  - {date: 2025-02, product: cdu, company: VRT, figure: "70%+ volume share", basis: "First batch of GB200 racks", quality: B,
+     source: "Deep Fundamental deep dive", url: "https://deepfundamental.substack.com/p/deep-dive-liquid-cooling",
+     quote: "holding 70%+ of the volume share for the first batch of GB200 racks shipped"}
+  - {date: 2026-08, product: cdu, company: MARKET, figure: "~$32K for a 250 kW in-rack CDU ($128 per kW)", basis: "Reviewed purchase orders, small orders, GB300 NVL72 racks", quality: A,
+     source: "Data Gravity", url: "https://www.datagravity.dev/p/how-much-does-an-nvidia-nvl72-cost",
+     quote: "~$32K more with a 250 kW CDU PO — real transacted numbers for small orders, not list prices"}
+  - {date: 2026, product: cdu, company: MARKET, figure: "~$50K per rack for a side-mounted CDU", basis: "Vera Rubin rack: $122,100 with CDU vs $72,100 without (Morgan Stanley, via a secondary write-up)", quality: B,
+     source: "MacroStream summary of Morgan Stanley", url: "https://www.macrostream.ai/articles/6a0ef2e728e1b42801d157da",
+     quote: "If including the side-mounted CDU, the total heat dissipation content value would be about $122,100"}
+  - {date: 2025, product: cdu, company: MARKET, figure: "~US$26K average per unit on ~33K units; gross margins 30-50%", basis: "Global liquid-to-liquid CDUs, all sizes", quality: C,
+     source: "Market report summary", url: "https://marketpublishers.com/report/industry/other_industries/global-liquid-to-liquid-coolant-distribution-units-cdu-market-lp.html",
+     quote: "approximately 33 K units, with an average global market price of around US$ 26 K/unit"}
+  - {date: 2025, product: cdu, company: MARKET, figure: "USD 200-240K for 1 MW units; RMB 50-300K small rack units", basis: "China market; China Telecom 2025 tender capped units at RMB 300K", quality: C,
+     source: "Extrcool industry article", url: "https://www.extrcool.com/news/the-whole-chain-is-racing-into-the-cdu-the-heart-of-liquid-cooling/",
+     quote: "small rack units at RMB 50,000 to 300,000, 1MW units at USD 200,000 to 240,000"}
+  - {date: 2026-08, product: cdu, company: MARKET, figure: "$500-800 per kW", basis: "Retrofit context; likely includes installation, much higher than unit prices above", quality: C,
+     source: "StackedAI", url: "https://stackedai.net/liquid-cooling-retrofit-cost-legacy-data-center/",
+     quote: "CDUs cost $500–800 per kW"}
+  - {date: 2025-11, product: cdu, company: ETN, figure: "direction: more pricing pressure", basis: "X post arguing Eaton buying Boyd adds a second scaled integrator against Vertiv", quality: X,
+     source: "X (TheValueist)", url: "https://x.com/TheValueist/status/1985353716380090625", quote: ""}
+  - {date: 2025-11, product: cold_plates, company: MARKET, figure: "$300 per CPU/GPU cold plate (GB300); $400 on Vera Rubin; $200 for switch ASIC plates", basis: "Morgan Stanley bill of materials", quality: B,
+     source: "Tom's Hardware", url: "https://www.tomshardware.com/pc-components/cooling/cooling-system-for-a-single-nvidia-blackwell-ultra-nvl72-rack-costs-a-staggering-usd50-000-set-to-increase-to-usd56-000-with-next-generation-nvl144-racks",
+     quote: "cold plates for CPUs and GPUs that cost $300 per unit"}
+  - {date: 2025-11, product: cold_plates, company: MARKET, figure: "$49,860 per GB300 rack; ~$55,710 per Vera Rubin rack; ~+20% per generation", basis: "In-rack liquid cooling content excluding CDU (Morgan Stanley)", quality: B,
+     source: "Tom's Hardware", url: "https://www.tomshardware.com/pc-components/cooling/cooling-system-for-a-single-nvidia-blackwell-ultra-nvl72-rack-costs-a-staggering-usd50-000-set-to-increase-to-usd56-000-with-next-generation-nvl144-racks",
+     quote: "The total value of liquid cooling components in Nvidia's GB300 NVL72 rack-scale AI system is $49,860"}
+  - {date: 2026-08, product: rdhx, company: MARKET, figure: "~$17K per rack", basis: "Rear-door heat exchanger entry price", quality: C,
+     source: "StackedAI", url: "https://stackedai.net/liquid-cooling-retrofit-cost-legacy-data-center/",
+     quote: "RDHx enters at about $17K"}

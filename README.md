@@ -37,6 +37,9 @@ leading view can be scored against it.
    weights are assumptions to tune against the `Backtest` tab. Replace the placeholder $K/MW values in the
    workbook with your cost-stack numbers and the estimates follow on the next render.
 
+   Anchors backed by a published figure are listed with their source in `config/estimates.yaml`; every price
+   point found is on the `Evidence` tab. Orange cells are estimates still resting on a placeholder.
+
 Reported series used only for the backtest: BLS producer price indices and company results commentary.
 
 ## Run it

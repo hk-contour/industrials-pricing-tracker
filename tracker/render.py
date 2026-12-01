@@ -32,6 +32,7 @@ from .ledger import COLUMNS, ROOT, Observation
 
 MARK = "pricing-tracker"
 ACTUAL_FILL, EST_FILL = "C6EFCE", "FFFF00"   # green = observed price, yellow = model estimate
+PLACEHOLDER_FILL = "F8CBAD"                  # orange = estimate still resting on the workbook placeholder
 ANNOUNCED = {"list_increase", "event"}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -282,7 +283,10 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
                 cell.number_format = _numfmt(unit, v)
                 cell.alignment = Alignment(horizontal="center", vertical="center")
                 cell.font = Font(size=10, bold=actual)
-                cell.fill = PatternFill("solid", fgColor=ACTUAL_FILL if actual else EST_FILL)
+                placeholder = (not actual and not observed and est.get(month)
+                               and est[month]["anchor_source"] == est_mod.PLACEHOLDER)
+                cell.fill = PatternFill("solid", fgColor=ACTUAL_FILL if actual else
+                                        PLACEHOLDER_FILL if placeholder else EST_FILL)
                 head = "ACTUAL: observed price (source of truth)" if actual else f"ESTIMATE: {how}"
                 moves = "" if actual or not est.get(month) else f"Model moves since anchor: {est[month]['parts']}"
                 body = "\n".join(x for x in (head, moves, text, cline, note, cnote) if x)
@@ -294,8 +298,9 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
 
         # legend + one trend chart per product, below the table
         if ws.cell(row=3, column=1).value in (None, "") or str(ws.cell(row=3, column=1).value).startswith("Legend:"):
-            ws.cell(row=3, column=1).value = ("Legend: green bold = observed price (source of truth); yellow = model "
-                                              "estimate. Hover a cell for the sources and how it was built.")
+            ws.cell(row=3, column=1).value = (
+                "Legend: green bold = observed price (source of truth); yellow = estimate anchored on a published or "
+                "observed price; orange = estimate anchored only on this sheet's $K/MW placeholder. Hover a cell for sources.")
             ws.cell(row=3, column=1).font = Font(size=9, italic=True)
         ws._charts = []
         first_col, last_col = min(month_cols.values()), month_cols[months[-1]] if months else None
@@ -328,6 +333,9 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
     _table(wb, cfg["log_sheet"], COLUMNS,
            [[getattr(o, k) for k in COLUMNS] for o in sorted(obs, key=lambda o: (o.obs_month, o.company, o.source_type))],
            [10, 9, 28, 16, 34, 8, 8, 44, 20, 34, 5, 50, 60, 11, 8, 11, 14])
+    ev_cols = ["date", "company", "product", "figure", "basis", "quality", "source", "quote", "url"]
+    _table(wb, "Evidence", ev_cols, [[str(e.get(k, "")) for k in ev_cols] for e in cfg.get("evidence", [])],
+           [10, 9, 14, 46, 60, 8, 30, 70, 60])
     _table(wb, cfg.get("chatter_sheet", "Chatter"), chatter_mod.COLUMNS,
            [[getattr(p, k) for k in chatter_mod.COLUMNS] for p in sorted(posts, key=lambda p: p.posted, reverse=True)],
            [9, 11, 9, 26, 20, 34, 70, 24, 60, 8, 14])
