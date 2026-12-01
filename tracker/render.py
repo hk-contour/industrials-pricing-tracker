@@ -21,7 +21,8 @@ from statistics import mean, median
 
 from openpyxl import load_workbook
 from openpyxl.comments import Comment
-from openpyxl.styles import Alignment, Font
+from openpyxl.chart import LineChart, Reference
+from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
 from . import chatter as chatter_mod
@@ -30,6 +31,7 @@ from . import levels
 from .ledger import COLUMNS, ROOT, Observation
 
 MARK = "pricing-tracker"
+ACTUAL_FILL, EST_FILL = "C6EFCE", "FFFF00"   # green = observed price, yellow = model estimate
 ANNOUNCED = {"list_increase", "event"}
 MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
 
@@ -62,6 +64,13 @@ def _prev_month(month: str) -> str:
 def _est_money(est: dict, key: str = "value") -> str:
     v = est[key]
     return f"${v:,.0f}K per MW" if est["unit"] == "K per MW" else f"${v:,.0f} {est['unit']}"
+
+
+def _numfmt(unit: str, v: float) -> str:
+    """Excel number format that shows the unit, so the cell itself stays a plain number."""
+    if unit == "K per MW":
+        return '$#,##0"K/MW"'
+    return ('$#,##0.00' if v < 100 else '$#,##0') + f'"/{unit[4:]}"'
 
 
 def _money(v: float) -> str:
@@ -194,29 +203,50 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
         company = sc["company"]
         month_cols = {c.value.strftime("%Y-%m"): c.column for c in ws[cfg["header_row"]]
                       if isinstance(c.value, datetime)}
+        chart_rows: list[tuple[int, str, str]] = []
+        months = [m for m in month_cols if m <= this_month]
         for r, row in sc["rows"].items():
+            r = int(r)
             series = level_series(prices, company, row["product"])
             series = {m: [e for e in es if e["n"] >= cfg["baskets"].get(e["basket"], {}).get("min_items", 1)]
                       for m, es in series.items()}
-            product_name = ws.cell(row=int(r), column=3).value
+            product_name = ws.cell(row=r, column=3).value
+            wb_anchor = ws.cell(row=r, column=anchor_col).value
+            wb_anchor = wb_anchor if isinstance(wb_anchor, (int, float)) else None
+
+            # One number per month, in one unit per row.
+            #  - observed price where there is one (ACTUAL)
+            #  - otherwise the nearest observed price carried by the model's index, or, for rows with no
+            #    observed price at all, the anchor moved by the model (ESTIMATE)
+            est = {m: est_mod.estimate(cfg, company, row, m, wb_anchor, inputs, obs) for m in months}
+            factor = {m: e["value"] / e["anchor"] for m, e in est.items() if e}
+            observed = {m: series[m][0] for m in months if series.get(m)}
+            unit = (f"per {next(iter(observed.values()))['unit']}" if observed
+                    else next((e["unit"] for e in est.values() if e), ""))
+            values: dict[str, tuple[float, bool, str]] = {}
+            for m in months:
+                if m in observed:
+                    values[m] = (observed[m]["level"], True, "")
+                elif observed:
+                    prior = [x for x in observed if x < m]
+                    m0 = max(prior) if prior else min(observed)
+                    if m in factor and m0 in factor:
+                        values[m] = (observed[m0]["level"] * factor[m] / factor[m0], False,
+                                     f"observed {_money(observed[m0]['level'])} {unit} in {_mlabel(m0)}, moved by the model")
+                elif est.get(m):
+                    values[m] = (est[m]["value"], False,
+                                 f"anchor {_est_money(est[m], 'anchor')} in {_mlabel(est[m]['anchor_month'])} "
+                                 f"({est[m]['anchor_source']}), moved by the model")
+            if values:
+                chart_rows.append((r, str(product_name), "$K per MW" if unit == "K per MW" else f"$ {unit}"))
+
             for month, col in month_cols.items():
-                cell = ws.cell(row=int(r), column=col)
+                cell = ws.cell(row=r, column=col)
                 ours = cell.comment is not None and cell.comment.text.startswith(MARK)
                 text, note = compose(month, company, row, obs, series, cfg)
-                est = est_prev = None
-                if month <= this_month:
-                    wb_anchor = ws.cell(row=int(r), column=anchor_col).value
-                    wb_anchor = wb_anchor if isinstance(wb_anchor, (int, float)) else None
-                    est = est_mod.estimate(cfg, company, row, month, wb_anchor, inputs, obs)
-                    est_prev = est_mod.estimate(cfg, company, row, _prev_month(month), wb_anchor, inputs, obs)
-                if est and not series.get(month):  # no observed price this month: show the estimate
-                    eline = (f"Est. {_est_money(est)} (anchor {_est_money(est, 'anchor')} {_mlabel(est['anchor_month'])}; "
-                             f"materials {_signed(est['materials_pct'])}, announced {_signed(est['letters_pct'])})")
-                    enote = f"ESTIMATE, not an observed price. Anchor: {est['anchor_source']}. Moves: {est['parts']}"
-                    text, note = "\n".join(x for x in (eline, text) if x), "\n".join(x for x in (enote, note) if x)
                 cline, cnote = chatter_line(posts, month, company, row)
-                if cline:
-                    text, note = "\n".join(x for x in (text, cline) if x), "\n".join(x for x in (note, cnote) if x)
+                val = values.get(month)
+                prev = values.get(_prev_month(month))
 
                 if month <= this_month:  # backtest row: leading view next to what was later reported
                     lv = series.get(month, [])
@@ -224,44 +254,77 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
                                 and o.basis not in ANNOUNCED and o.tier != "C"
                                 and o.company in (company, "MARKET") and _applies(o, row)]
                     for sid in (row.get("ppi") or [None]):
-                      backtest.append([
-                        month, company, product_name,
-                        "; ".join(f"{_money(e['level'])}/{e['unit']} ({e['price_type']}, n={e['n']})" for e in lv),
-                        next((round(e["change"], 2) for e in lv if e["change"] is not None), None),
-                        "; ".join(l[11:] for l in text.split("\n") if l.startswith("Announced: ")),
-                        cline[8:] if cline else None,
-                        _est_money(est) if est else None,
-                        round((est["value"] / est_prev["value"] - 1) * 100, 2) if est and est_prev else None,
-                        cfg["ppi_series"][sid]["label"] if sid else "no index for this product",
-                        ppi.get((sid, month, "mom")), ppi.get((sid, month, "yoy")),
-                        "; ".join(f"{_pct(o)} {o.basis_detail} ({o.source_name})"
-                                  + ("" if o.verified == "yes" else " [unverified]") for o in reported),
-                    ])
+                        backtest.append([
+                            month, company, product_name,
+                            round(val[0], 2) if val else None, unit,
+                            ("actual" if val[1] else "estimate") if val else None,
+                            round((val[0] / prev[0] - 1) * 100, 2) if val and prev else None,
+                            "; ".join(f"{_money(e['level'])}/{e['unit']} ({e['price_type']}, n={e['n']})" for e in lv),
+                            "; ".join(l[11:] for l in text.split("\n") if l.startswith("Announced: ")),
+                            cline[8:] if cline else None,
+                            cfg["ppi_series"][sid]["label"] if sid else "no index for this product",
+                            ppi.get((sid, month, "mom")), ppi.get((sid, month, "yoy")),
+                            "; ".join(f"{_pct(o)} {o.basis_detail} ({o.source_name})"
+                                      + ("" if o.verified == "yes" else " [unverified]") for o in reported),
+                        ])
 
                 if cell.value not in (None, "") and not ours:
                     stats["kept_manual"] += 1
                     continue
-                if not text:
+                if not val:
                     if ours:
                         cell.value, cell.comment = None, None
+                        cell.fill = PatternFill("solid", fgColor=EST_FILL)
                         stats["cleared"] += 1
                     continue
-                cell.value = text
-                cell.number_format = "@"
-                cell.alignment = Alignment(wrap_text=True, vertical="top")
-                cell.font = Font(size=9)
-                c = Comment(f"{MARK}\n{note}"[:30000], MARK)
-                c.width, c.height = 520, 160
+                v, actual, how = val
+                cell.value = round(v, 2) if v < 100 else round(v)
+                cell.number_format = _numfmt(unit, v)
+                cell.alignment = Alignment(horizontal="center", vertical="center")
+                cell.font = Font(size=10, bold=actual)
+                cell.fill = PatternFill("solid", fgColor=ACTUAL_FILL if actual else EST_FILL)
+                head = "ACTUAL: observed price (source of truth)" if actual else f"ESTIMATE: {how}"
+                moves = "" if actual or not est.get(month) else f"Model moves since anchor: {est[month]['parts']}"
+                body = "\n".join(x for x in (head, moves, text, cline, note, cnote) if x)
+                c = Comment(f"{MARK}\n{body}"[:30000], MARK)
+                c.width, c.height = 520, 180
                 cell.comment = c
-                ws.column_dimensions[get_column_letter(col)].width = 46
+                ws.column_dimensions[get_column_letter(col)].width = 15
                 stats["filled"] += 1
+
+        # legend + one trend chart per product, below the table
+        if ws.cell(row=3, column=1).value in (None, "") or str(ws.cell(row=3, column=1).value).startswith("Legend:"):
+            ws.cell(row=3, column=1).value = ("Legend: green bold = observed price (source of truth); yellow = model "
+                                              "estimate. Hover a cell for the sources and how it was built.")
+            ws.cell(row=3, column=1).font = Font(size=9, italic=True)
+        ws._charts = []
+        first_col, last_col = min(month_cols.values()), month_cols[months[-1]] if months else None
+        top = max(int(k) for k in sc["rows"]) + 6
+        for i, (r, name, unit_label) in enumerate(chart_rows if last_col else []):
+            ch = LineChart()
+            ch.title = f"{name[:44]} ({unit_label})"
+            ch.height, ch.width = 7.5, 15.5
+            ch.legend = None
+            ch.add_data(Reference(ws, min_col=first_col, max_col=last_col, min_row=r, max_row=r),
+                        from_rows=True, titles_from_data=False)
+            ch.set_categories(Reference(ws, min_col=first_col, max_col=last_col,
+                                        min_row=cfg["header_row"], max_row=cfg["header_row"]))
+            ch.x_axis.number_format = "mmm-yy"
+            ch.x_axis.delete = ch.y_axis.delete = False
+            ch.y_axis.number_format = "#,##0"
+            ch.y_axis.scaling.min = None
+            ch.series[0].marker.symbol = "circle"
+            ch.series[0].marker.size = 5
+            ch.series[0].smooth = False
+            ws.add_chart(ch, f"{'AGM'[i % 3]}{top + (i // 3) * 17}")
 
     backtest.sort(key=lambda r: (r[1], str(r[2]), r[0]))
     _table(wb, cfg.get("backtest_sheet", "Backtest"),
-           ["Month", "Company", "Product", "LEADING: price level", "LEADING: level change vs prior obs, %",
-            "LEADING: announced price actions", "LEADING: online chatter", "LEADING: model estimate", "LEADING: estimate % over last month", "REPORTED: BLS index used", "REPORTED: index % over last month",
+           ["Month", "Company", "Product", "TRACKER: value", "Unit", "Actual or estimate",
+            "TRACKER: % over last month", "Observed price detail", "LEADING: announced price actions",
+            "LEADING: online chatter", "REPORTED: BLS index used", "REPORTED: index % over last month",
             "REPORTED: index % over last year", "REPORTED: company / industry commentary"],
-           backtest, [9, 9, 38, 40, 14, 50, 50, 20, 12, 22, 12, 12, 60])
+           backtest, [9, 9, 38, 12, 11, 11, 12, 40, 50, 50, 22, 12, 12, 60])
     _table(wb, cfg["log_sheet"], COLUMNS,
            [[getattr(o, k) for k in COLUMNS] for o in sorted(obs, key=lambda o: (o.obs_month, o.company, o.source_type))],
            [10, 9, 28, 16, 34, 8, 8, 44, 20, 34, 5, 50, 60, 11, 8, 11, 14])

@@ -8,7 +8,8 @@ leading view can be scored against it.
 
 | Where | What |
 |---|---|
-| Yellow cells | `$37.35 per kVA, dealer ask, +15.9% vs Feb-26 to Jun-26 (generic pad-mount 1-5 MVA, n=6)` and `Announced: +2 to +4% effective 19-Dec-25 (manufacturer letter)`. Hover for the items, quote and link. |
+| Month cells | One number per month in one unit per row, e.g. `$37.35/kVA` or `$202K/MW`. **Green bold = observed price (source of truth); yellow = model estimate.** Hover for sources and how it was built. |
+| Charts | One trend line per product under the table on each company tab. |
 | `Backtest` tab | Per product and month: leading level, its change, announced actions, next to the BLS producer price index and company-reported pricing. |
 | `Price log` tab | Every $ price behind the cells. |
 | `Pricing log` tab | Every % statement (letters, notices, index readings, results commentary). |
