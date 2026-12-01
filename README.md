@@ -23,6 +23,12 @@ leading view can be scored against it.
 3. **Announced price actions** (`config/sources.yaml`): manufacturer letters and distributor notices,
    published ahead of their effective date. Claude extracts them and each quote is checked against the page.
 
+4. **Online chatter** (`config/chatter.yaml`): first-hand forum posts about prices, quotes, discounting,
+   lead times and shortages. Shown as a `Chatter (n=..)` line in the cell, listed on the `Chatter` tab, and
+   placed next to reported data on the `Backtest` tab. Open forums are found by search and read directly;
+   Reddit is read through its own API once `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` are in `.env`
+   (free "script" app at reddit.com/prefs/apps). Run with `python -m tracker chatter`.
+
 Reported series used only for the backtest: BLS producer price indices and company results commentary.
 
 ## Run it

@@ -24,6 +24,7 @@ from openpyxl.comments import Comment
 from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
+from . import chatter as chatter_mod
 from . import levels
 from .ledger import COLUMNS, ROOT, Observation
 
@@ -148,7 +149,26 @@ def _table(wb, name: str, header: list[str], rows: list[list], widths: list[int]
         ws.column_dimensions[get_column_letter(i)].width = w
 
 
-def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], out_path: Path | None = None) -> dict:
+def chatter_line(posts: list, month: str, company: str, row: dict) -> tuple[str, str]:
+    """One cell line summarising that month's forum posts for a product row, plus the note text."""
+    hits = [p for p in posts if p.month == month and p.company in (company, "MARKET")
+            and set(p.products.split("|")) & {row["product"], row["category"], "all"}]
+    if not hits:
+        return "", ""
+    counts: dict[str, int] = defaultdict(int)
+    for p in hits:
+        counts[p.signal] += 1
+    parts = ", ".join(f"{k.replace('_', ' ')} x{v}" for k, v in sorted(counts.items(), key=lambda kv: -kv[1]))
+    eg = next((p for p in hits if p.value), None)
+    line = f"Chatter (n={len(hits)}): {parts}" + (f"; e.g. \"{eg.value}\" ({eg.source})" if eg else "")
+    note = "\n".join(f"{p.posted} {p.source} [{p.signal}{'' if p.verified == 'yes' else ', unverified'}]: "
+                     f"\"{p.quote}\" | {p.url}" for p in hits)
+    return line, note
+
+
+def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts: list | None = None,
+           out_path: Path | None = None) -> dict:
+    posts = posts or []
     path = ROOT / cfg["workbook"]
     wb = load_workbook(path)
     stats = {"filled": 0, "kept_manual": 0, "cleared": 0}
@@ -170,6 +190,9 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], out_pa
                 cell = ws.cell(row=int(r), column=col)
                 ours = cell.comment is not None and cell.comment.text.startswith(MARK)
                 text, note = compose(month, company, row, obs, series, cfg)
+                cline, cnote = chatter_line(posts, month, company, row)
+                if cline:
+                    text, note = "\n".join(x for x in (text, cline) if x), "\n".join(x for x in (note, cnote) if x)
 
                 if month <= this_month:  # backtest row: leading view next to what was later reported
                     lv = series.get(month, [])
@@ -182,6 +205,7 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], out_pa
                         "; ".join(f"{_money(e['level'])}/{e['unit']} ({e['price_type']}, n={e['n']})" for e in lv),
                         next((round(e["change"], 2) for e in lv if e["change"] is not None), None),
                         "; ".join(l[11:] for l in text.split("\n") if l.startswith("Announced: ")),
+                        cline[8:] if cline else None,
                         cfg["ppi_series"][sid]["label"] if sid else "no index for this product",
                         ppi.get((sid, month, "mom")), ppi.get((sid, month, "yoy")),
                         "; ".join(f"{_pct(o)} {o.basis_detail} ({o.source_name})"
@@ -209,12 +233,15 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], out_pa
     backtest.sort(key=lambda r: (r[1], str(r[2]), r[0]))
     _table(wb, cfg.get("backtest_sheet", "Backtest"),
            ["Month", "Company", "Product", "LEADING: price level", "LEADING: level change vs prior obs, %",
-            "LEADING: announced price actions", "REPORTED: BLS index used", "REPORTED: index % over last month",
+            "LEADING: announced price actions", "LEADING: online chatter", "REPORTED: BLS index used", "REPORTED: index % over last month",
             "REPORTED: index % over last year", "REPORTED: company / industry commentary"],
-           backtest, [9, 9, 38, 40, 14, 50, 22, 12, 12, 60])
+           backtest, [9, 9, 38, 40, 14, 50, 50, 22, 12, 12, 60])
     _table(wb, cfg["log_sheet"], COLUMNS,
            [[getattr(o, k) for k in COLUMNS] for o in sorted(obs, key=lambda o: (o.obs_month, o.company, o.source_type))],
            [10, 9, 28, 16, 34, 8, 8, 44, 20, 34, 5, 50, 60, 11, 8, 11, 14])
+    _table(wb, cfg.get("chatter_sheet", "Chatter"), chatter_mod.COLUMNS,
+           [[getattr(p, k) for k in chatter_mod.COLUMNS] for p in sorted(posts, key=lambda p: p.posted, reverse=True)],
+           [9, 11, 9, 26, 20, 34, 70, 24, 60, 8, 14])
     _table(wb, cfg.get("prices_sheet", "Price log"), levels.COLUMNS,
            [[getattr(p, k) for k in levels.COLUMNS] for p in prices],
            [9, 9, 12, 24, 22, 20, 12, 8, 8, 11, 14, 44, 5, 60, 11, 14])

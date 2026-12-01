@@ -1,0 +1,38 @@
+# Online chatter: what buyers, contractors and reps say about prices, quotes and lead times
+# BEFORE it shows up in a letter or a result. Logged as a leading signal, never as a price level
+# (unless a post states a price for a specific product, which is kept in the 'value' column).
+#
+# forums:  open forums, found through Claude web search limited to these domains, then each
+#          thread is fetched and read directly. Add any forum whose threads open without a login.
+# reddit:  read through Reddit's own API. Needs REDDIT_CLIENT_ID and REDDIT_CLIENT_SECRET in .env
+#          (create a free "script" app at reddit.com/prefs/apps). Skipped when they are absent.
+
+chatter:
+  max_threads_per_query: 8
+
+  forums:
+    - name: Electrician forums
+      domains: [forums.mikeholt.com, electriciantalk.com]
+      queries:
+        - switchgear lead time quote price {year}
+        - transformer lead time price increase {year}
+        - Eaton OR "Square D" OR ABB OR Siemens price increase quote {year}
+        - busway OR switchboard OR "circuit breaker" price went up lead time {year}
+    - name: HVAC and data-centre forums
+      domains: [hvac-talk.com, forums.servethehome.com, forum.level1techs.com]
+      queries:
+        - data center cooling CRAH OR chiller OR CDU price quote lead time {year}
+        - Vertiv OR Liebert OR Motivair OR CoolIT price quote {year}
+        - three phase UPS price quote Eaton OR Vertiv OR APC {year}
+
+  reddit:
+    subreddits: [datacenter, electricians, HVAC, sysadmin, MEPEngineering, Construction]
+    queries:
+      - switchgear lead time
+      - switchgear price
+      - transformer price quote
+      - UPS quote Eaton OR Vertiv OR Liebert OR Schneider
+      - CDU OR "liquid cooling" quote
+      - chiller OR CRAH price lead time
+      - Eaton price increase
+      - Vertiv price

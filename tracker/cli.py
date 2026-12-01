@@ -2,10 +2,11 @@
 
   levels    read this month's $ per unit prices for the baskets in config/baskets.yaml
   quote     add a $ per unit price by hand (expert call, RFQ, forwarded quote)
+  chatter   collect forum / Reddit posts about prices, quotes and lead times (needs an Anthropic key)
   notices   collect announced price actions: letters / notices / commentary (needs an Anthropic key)
   ppi       refresh BLS producer-price data (reported series, used for the Backtest sheet)
   render    write everything into the workbook
-  refresh   levels + ppi + notices + render  (what the scheduled job runs)
+  refresh   levels + ppi + notices + chatter + render  (what the scheduled job runs)
   add       append one % observation by hand
 """
 from __future__ import annotations
@@ -19,7 +20,7 @@ import yaml
 from dotenv import load_dotenv
 from openpyxl import load_workbook
 
-from . import ledger, levels, ppi, render
+from . import chatter, ledger, levels, ppi, render
 from .ledger import ROOT, Observation
 
 load_dotenv(ROOT / ".env", override=True)  # override: an empty exported key must not shadow .env
@@ -29,6 +30,7 @@ def load_cfg() -> dict:
     cfg = yaml.safe_load((ROOT / "config" / "products.yaml").read_text())
     cfg.update(yaml.safe_load((ROOT / "config" / "sources.yaml").read_text()))
     cfg.update(yaml.safe_load((ROOT / "config" / "baskets.yaml").read_text()))
+    cfg.update(yaml.safe_load((ROOT / "config" / "chatter.yaml").read_text()))
     return cfg
 
 
@@ -86,8 +88,17 @@ def cmd_quote(cfg, args):
     print(f"quote: {'added' if added else 'replaced'} ${p.unit_price:,.2f} per {p.unit} (price log now {total} rows)")
 
 
+def cmd_chatter(cfg, args):
+    if not (os.environ.get("ANTHROPIC_API_KEY") or os.environ.get("ANTHROPIC_AUTH_TOKEN")):
+        print("chatter: skipped, no ANTHROPIC_API_KEY in .env or environment")
+        return
+    got = chatter.collect(cfg, product_keys(cfg), month_range(cfg))
+    print(f"chatter: {len(got)} posts extracted (chatter log now {len(chatter.load())} rows)")
+
+
 def cmd_render(cfg, args):
-    stats = render.render(cfg, ledger.load(), levels.load(), Path(args.out) if getattr(args, "out", None) else None)
+    stats = render.render(cfg, ledger.load(), levels.load(), chatter.load(),
+                          Path(args.out) if getattr(args, "out", None) else None)
     print(f"render: {stats}")
 
 
@@ -95,6 +106,7 @@ def cmd_refresh(cfg, args):
     cmd_levels(cfg, args)
     cmd_ppi(cfg, args)
     cmd_notices(cfg, args)
+    cmd_chatter(cfg, args)
     cmd_render(cfg, args)
 
 
@@ -111,6 +123,7 @@ def main() -> None:
     p = argparse.ArgumentParser(prog="tracker", description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = p.add_subparsers(dest="cmd", required=True)
     sub.add_parser("ppi")
+    sub.add_parser("chatter")
     sub.add_parser("levels").add_argument("--backfill", action="store_true",
                                           help="also read archived monthly snapshots of pages marked wayback")
     q = sub.add_parser("quote")
@@ -138,7 +151,7 @@ def main() -> None:
     a.add_argument("--url", default=""); a.add_argument("--quote", default="")
     a.add_argument("--published", default=""); a.add_argument("--verified", default="yes", choices=["yes", "no"])
     args = p.parse_args()
-    {"levels": cmd_levels, "quote": cmd_quote, "ppi": cmd_ppi, "notices": cmd_notices, "render": cmd_render, "refresh": cmd_refresh, "add": cmd_add}[args.cmd](load_cfg(), args)
+    {"chatter": cmd_chatter, "levels": cmd_levels, "quote": cmd_quote, "ppi": cmd_ppi, "notices": cmd_notices, "render": cmd_render, "refresh": cmd_refresh, "add": cmd_add}[args.cmd](load_cfg(), args)
 
 
 if __name__ == "__main__":
