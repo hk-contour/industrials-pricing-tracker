@@ -12,6 +12,7 @@
 #   as_of       YYYY-MM for a dated document; omit for a live page (stamped with the month it was read)
 #   min_items   hide the level in months where fewer items than this have a usable price
 #   wayback     true = also pull archived monthly snapshots of the page to build history
+#   A url containing {n} is a listing spread over numbered pages; all pages are read.
 #   url/pattern can be set on the basket or per item. pattern is a regex with one group: the price.
 #               {sku} is replaced by the item's sku. It is matched against whitespace-normalised text.
 
@@ -66,3 +67,35 @@ baskets:
       - {sku: padmount-2500kVA, size: 2500, url: https://www.gigaenergy.com/shop/2500-kva-3-phase-padmount-transformer}
       - {sku: padmount-3000kVA, size: 3000, url: https://www.gigaenergy.com/shop/3000-kva-3-phase-padmount-transformer}
       - {sku: padmount-5000kVA, size: 5000, url: https://www.gigaenergy.com/shop/5000-kva-3-phase-padmount-transformer}
+
+  abb_acs880_drives:
+    label: ACS880-01 480V drives, 100-350 HP
+    company: ABB
+    product: drives_motors
+    unit: HP
+    price_type: list
+    source: Precision Electric (ABB list price shown on listing)
+    tier: B
+    url: https://www.precision-elec.com/series/acs880-series/page/{n}/
+    pattern: '\| {sku} Discount.{0,30}?List: \$([\d,]+\.\d\d)'
+    items:
+      - {sku: ACS880-01-124A-5, size: 100}
+      - {sku: ACS880-01-180A-5, size: 150}
+      - {sku: ACS880-01-240A-5, size: 200}
+      - {sku: ACS880-01-302A-5, size: 250}
+      - {sku: ACS880-01-361A-5, size: 300}
+      - {sku: ACS880-01-414A-5, size: 350}
+
+  vrt_liebert_crv:
+    label: Liebert CRV in-row DX, 10 kW (single item)
+    company: VRT
+    product: rdhx            # VRT row "Rear-door heat exchanger / in-row DX"
+    unit: kW
+    price_type: retail_ask
+    source: Office Depot listed price
+    tier: B
+    wayback: true
+    url: https://www.officedepot.com/a/products/8925133/Vertiv-Liebert-CRV-34-000-BTU
+    pattern: 'Item # 8925133 .{0,20}?\$([\d,]+\.\d\d) / each'
+    items:
+      - {sku: Liebert-CRV-34000BTU, size: 10}

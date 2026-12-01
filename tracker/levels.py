@@ -10,6 +10,7 @@ import csv
 import hashlib
 import json
 import re
+import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, fields
 from datetime import date
@@ -101,6 +102,19 @@ def _wayback(url: str, first_month: str) -> list[tuple[str, str]]:
     return out
 
 
+def _paged(url: str, max_pages: int) -> str:
+    """A listing spread over numbered pages ({n} in the url): read pages until one is missing."""
+    parts = []
+    for n in range(1, max_pages + 1):
+        try:
+            parts.append(fetch_text(url.replace("{n}", str(n))))
+        except urllib.error.HTTPError as e:
+            if e.code == 404 and parts:
+                break
+            raise
+    return "\n".join(parts)
+
+
 def collect(cfg: dict, first_month: str, backfill: bool = False) -> list[Price]:
     today = date.today()
     out: list[Price] = []
@@ -111,7 +125,7 @@ def collect(cfg: dict, first_month: str, backfill: bool = False) -> list[Price]:
             reads: list[tuple[str, str, str]] = []  # (month, observed date, text)
             try:
                 if url not in cache:
-                    cache[url] = fetch_text(url)
+                    cache[url] = _paged(url, b.get("max_pages", 40)) if "{n}" in url else fetch_text(url)
                 reads.append((b.get("as_of", today.strftime("%Y-%m")),
                               f"{b['as_of']}-01" if b.get("as_of") else today.isoformat(), cache[url]))
             except Exception as e:
