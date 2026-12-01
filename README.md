@@ -1,0 +1,72 @@
+# Industrials pricing tracker
+
+Tracks data-centre electrical and cooling product pricing for ETN, VRT, SU FP and ABB in
+`workbook/Industrials pricing tracker.xlsx`, and keeps it refreshed.
+
+The yellow month cells hold the **leading** view. Reported data sits on a separate tab so the
+leading view can be scored against it.
+
+| Where | What |
+|---|---|
+| Yellow cells | `$37.35 per kVA, dealer ask, +15.9% vs Feb-26 to Jun-26 (generic pad-mount 1-5 MVA, n=6)` and `Announced: +2 to +4% effective 19-Dec-25 (manufacturer letter)`. Hover for the items, quote and link. |
+| `Backtest` tab | Per product and month: leading level, its change, announced actions, next to the BLS producer price index and company-reported pricing. |
+| `Price log` tab | Every $ price behind the cells. |
+| `Pricing log` tab | Every % statement (letters, notices, index readings, results commentary). |
+
+## Leading sources
+
+1. **Price baskets** (`config/baskets.yaml`): fixed sets of publicly priced items read each month and
+   expressed in $ per unit. Prices are pulled by pattern from the fetched page, so reruns are reproducible.
+   Pages marked `wayback: true` are also back-filled from archived monthly snapshots.
+2. **Your own quotes**: expert calls, RFQs, forwarded quotes. This is the only source for rows with no
+   public price (MV/LV switchgear line-ups, CDUs, cold plates, rear-door units).
+3. **Announced price actions** (`config/sources.yaml`): manufacturer letters and distributor notices,
+   published ahead of their effective date. Claude extracts them and each quote is checked against the page.
+
+Reported series used only for the backtest: BLS producer price indices and company results commentary.
+
+## Run it
+
+```bash
+python -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env                       # ANTHROPIC_API_KEY, for the notices step only
+.venv/bin/python -m tracker refresh        # levels + ppi + notices + render
+.venv/bin/python -m tracker levels --backfill   # baskets, plus archived history
+.venv/bin/python -m tracker render
+```
+
+Add a quote by hand (lands in the cell as `$137,037 per MW, quote (Expert call, ex-VRT)`):
+
+```bash
+.venv/bin/python -m tracker quote --month 2026-11 --company VRT --product cdu \
+  --price 185000 --size 1.35 --unit MW --source "Expert call, ex-VRT"
+```
+
+Product keys are in `config/products.yaml`.
+
+## Changing things
+
+- **New basket or item:** add it to `config/baskets.yaml` (URL, a pattern that captures the price, the item's size).
+- **New company or product row:** `sheets:` in `config/products.yaml`.
+- **New letter source or search:** `config/sources.yaml`. `model:` there controls extraction cost.
+
+## How levels are calculated
+
+- Level = median $ per unit across the basket, using each item's latest read within six months, so the
+  level does not jump when a different subset of items is read.
+- Change = average move of the items read this month against each item's own previous read.
+- A basket with `min_items` shows nothing until that many items have a price.
+
+## Scheduled refresh
+
+`.github/workflows/refresh.yml` runs on the 1st and 17th of each month and commits the updated data and
+workbook. Add `ANTHROPIC_API_KEY` as a repository secret.
+
+## Known limits
+
+- Baskets are proxies. The pad-mount transformer basket is one dealer's generic units, not Eaton or
+  Schneider product. The Schneider UPS basket is 160-225 kVA units, not 1.0-1.5 MVA modules.
+- Contract catalogues are dated documents: they give one month until a newer edition is added.
+- Many reseller sites refuse scripted reads, and no public price was found for switchgear line-ups or
+  liquid cooling.
+- Cells written by the tracker are replaced on each render; cells you type yourself are kept.

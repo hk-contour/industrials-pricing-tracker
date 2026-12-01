@@ -1,0 +1,66 @@
+# Where price commentary is collected from. Edit freely.
+#
+# tier A = primary and dated (manufacturer letters, company results)  -> shown first in the cell
+# tier B = secondary but reliable (distributor notice pages, trade press, consultancies)
+# tier C = anecdotal (forums) -> logged for colour, never shown as the headline number
+#
+# pages:    fetched directly; Claude extracts price statements; every quote is checked
+#           against the fetched text before it is accepted.
+# searches: run through Claude's web search each refresh to discover NEW letters/notices.
+#           {month} / {year} / {quarter} are filled in for the refresh period.
+
+model: claude-opus-5-5     # extraction model; change to claude-sonnet-5-5 / claude-haiku-5-5 to cut cost
+max_page_chars: 150000     # pages longer than this are split into chunks, never truncated
+
+companies:
+  ETN:   {names: [Eaton, Cooper, Bussmann, B-Line, Crouse-Hinds, Tripp Lite, Boyd]}
+  VRT:   {names: [Vertiv, Liebert, "E+I", Geist]}
+  SU FP: {names: [Schneider Electric, Square D, APC, Motivair, Uniflair, Telemecanique]}
+  ABB:   {names: [ABB, "T&B", Thomas & Betts, GE Industrial Solutions]}
+
+pages:
+  - name: Womack Electric market watch
+    url: https://www.womackelectric.com/market-watch/
+    tier: B
+    type: distributor_notice
+    note: Rolling list of manufacturer price-increase notices with effective + notification dates. Rarely states a %.
+  - name: Eaton PowerAdvantage partner updates
+    url: https://www.poweradvantage.eaton.com/PowerUpdate.aspx?id=112
+    tier: A
+    type: manufacturer_letter
+  - name: Eaton ES-A price letter (Oct-25, eff. 19-Dec-25)
+    url: https://files.constantcontact.com/3c52e69a601/e825b4ea-f98c-4dc1-b6b3-c867d39504b2.pdf
+    tier: A
+    type: manufacturer_letter
+  - name: Eaton single-phase UPS price reduction (Jan-26)
+    url: https://files.constantcontact.com/3c52e69a601/96377e06-3851-4b7f-8257-91f9b248d3e0.pdf
+    tier: A
+    type: manufacturer_letter
+  - name: ACHR News HVAC price increase list
+    url: https://www.achrnews.com/articles/166380-hvac-price-increase-list-july-2026
+    tier: B
+    type: trade_press
+    note: Monthly series; add each new month's article URL (or rely on the search below).
+  - name: Linesight data-centre supply chain (Americas)
+    url: https://insights.linesight.com/cmi-2026-june/industry-trends-and-supply-chain-dynamics-2026-americas/supply-chain
+    tier: B
+    type: industry_report
+  # se.com price-list pages return 403 to scripts; add Schneider letters here as reps repost them.
+
+searches:
+  # Manufacturer letters reposted by reps/distributors (best single source of dated % by product family)
+  - {q: 'Eaton price increase letter {month} {year} percent effective switchgear UPS busway', tier: A, type: manufacturer_letter}
+  - {q: 'Schneider Electric "Square D" price increase {month} {year} percent effective', tier: A, type: manufacturer_letter}
+  - {q: 'ABB Electrification price increase {month} {year} percent effective switchgear breakers', tier: A, type: manufacturer_letter}
+  - {q: 'Vertiv Liebert price increase {month} {year} percent effective UPS thermal', tier: A, type: manufacturer_letter}
+  # Quarterly company pricing commentary
+  - {q: 'Eaton {quarter} {year} earnings call pricing price-cost Electrical Americas', tier: A, type: earnings}
+  - {q: 'Vertiv {quarter} {year} earnings call pricing price-cost liquid cooling', tier: A, type: earnings}
+  - {q: 'Schneider Electric {quarter} {year} revenues price contribution Energy Management', tier: A, type: earnings}
+  - {q: 'ABB {quarter} {year} results Electrification pricing net price', tier: A, type: earnings}
+  # Trade press / consultancies
+  - {q: 'HVAC price increase list {month} {year} achrnews', tier: B, type: trade_press}
+  - {q: 'data center equipment price increase {month} {year} UPS switchgear CDU chiller lead time cost index', tier: B, type: industry_report}
+  # Forums (anecdotal colour only)
+  # Claude web search cannot read reddit.com, so this is an open query for forum/LinkedIn-style chatter
+  - {q: 'data center UPS switchgear CDU quote "price increase" {year} forum OR thread OR discussion', tier: C, type: forum}

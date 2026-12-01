@@ -1,0 +1,68 @@
+# Price-level baskets: fixed sets of publicly priced items, tracked month to month, that stand in
+# for a workbook row. The cell shows the median $ per unit across the basket's items.
+#
+# Rows with no basket here (MV/LV switchgear line-ups, CDUs, cold plates, rear-door units) have no
+# public price; fill them with your own numbers:  python -m tracker quote ...
+#
+# Per basket:
+#   company     ETN | VRT | SU FP | ABB, or MARKET with applies_to: [companies] for a generic proxy
+#   product     product key from config/products.yaml (decides which row it lands on)
+#   unit        what the price is divided by (kVA, kW, unit, section, ft)
+#   price_type  contract_list | dealer_ask | bid_award   (shown in the cell)
+#   as_of       YYYY-MM for a dated document; omit for a live page (stamped with the month it was read)
+#   min_items   hide the level in months where fewer items than this have a usable price
+#   wayback     true = also pull archived monthly snapshots of the page to build history
+#   url/pattern can be set on the basket or per item. pattern is a regex with one group: the price.
+#               {sku} is replaced by the item's sku. It is matched against whitespace-normalised text.
+
+baskets:
+  su_galaxy_vm_ups:
+    label: Galaxy VM 160-225 kVA, 480V parallel
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: contract_list
+    source: Schneider/APC state contract catalogue (ALJP2026-031)
+    tier: A
+    as_of: 2026-01
+    url: https://uniti.com/wp-content/uploads/2026/01/ALJP2026-031_APC-Catalog-Price-List.pdf
+    pattern: '{sku} {sku} .{0,160}? ([\d,]+\.\d\d) Each'
+    items:
+      - {sku: GVMPB160KG65S, size: 160}
+      - {sku: GVMPB180KG65S, size: 180}
+      - {sku: GVMPB225KG65S, size: 225}
+
+  su_inrow_cooling:
+    label: InRow DX 30 kW / Twin Coil 27 kW
+    company: SU FP
+    product: chillers_crah
+    unit: kW
+    price_type: contract_list
+    source: Schneider/APC state contract catalogue (ALJP2026-031)
+    tier: A
+    as_of: 2026-01
+    url: https://uniti.com/wp-content/uploads/2026/01/ALJP2026-031_APC-Catalog-Price-List.pdf
+    pattern: '{sku} {sku} .{0,160}? ([\d,]+\.\d\d) Each'
+    items:
+      - {sku: ACRD301S, size: 30}
+      - {sku: ACRH301S, size: 27}
+
+  padmount_transformers:
+    label: generic pad-mount 1-5 MVA
+    min_items: 3     # do not show a level until at least this many items have a price
+    company: MARKET
+    applies_to: [ETN, SU FP]
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: Giga Energy listed price
+    tier: B
+    wayback: true
+    pattern: 'Starting at \$ ?([\d,]+)'
+    items:
+      - {sku: padmount-1000kVA, size: 1000, url: https://www.gigaenergy.com/shop/1000-kva-3-phase-padmount-transformer}
+      - {sku: padmount-1500kVA, size: 1500, url: https://www.gigaenergy.com/shop/1500-kva-3-phase-padmount-transformer}
+      - {sku: padmount-2000kVA, size: 2000, url: https://www.gigaenergy.com/shop/2000-kva-3-phase-padmount-transformer}
+      - {sku: padmount-2500kVA, size: 2500, url: https://www.gigaenergy.com/shop/2500-kva-3-phase-padmount-transformer}
+      - {sku: padmount-3000kVA, size: 3000, url: https://www.gigaenergy.com/shop/3000-kva-3-phase-padmount-transformer}
+      - {sku: padmount-5000kVA, size: 5000, url: https://www.gigaenergy.com/shop/5000-kva-3-phase-padmount-transformer}

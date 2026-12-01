@@ -1,0 +1,56 @@
+# Maps workbook rows to product keys and to the market price indices that back them.
+# Edit freely: add a sheet, add a row, change which PPI series a row uses.
+#
+# product keys are what observations in data/observations.csv are tagged with.
+# An observation tagged "electrical", "cooling" or "all" lands on every row of that category.
+
+workbook: workbook/Industrials pricing tracker.xlsx
+header_row: 4          # row holding the month headers (Dec-25, Jan-26, ...)
+log_sheet: Pricing log # full sourced ledger is written to this sheet on every render
+
+# BLS Producer Price Index series (free, monthly, no key needed).
+# Titles are the official BLS/FRED titles; "label" is what appears in the cell.
+ppi_series:
+  PCU335313335313A: {label: "PPI switchgear",        title: "Switchgear, Excluding Ducts and Relays"}
+  PCU3353133353133: {label: "PPI LV panelboards",    title: "Low-voltage panelboards and distribution boards (<=1,000V)"}
+  PCU335311335311:  {label: "PPI transformers",      title: "Power, Distribution, and Specialty Transformer Mfg"}
+  PCU3359993359993: {label: "PPI rectifying/UPS",    title: "Misc Electrical Equipment: Rectifying Apparatus (closest BLS proxy for UPS / power conversion)"}
+  PCU333415333415:  {label: "PPI HVAC/R equip",      title: "Air-Conditioning, Refrigeration, and Forced Air Heating Equipment Mfg"}
+  PCU3334153334152: {label: "PPI heat-transfer eq",  title: "Heat Transfer Equipment, Mechanically Refrigerated, Self-Contained"}
+  PCU335314335314:  {label: "PPI relays/controls",   title: "Relay and Industrial Control Manufacturing"}
+
+sheets:
+  ETN:
+    company: ETN
+    rows:
+      6:  {product: ups_3ph,            category: electrical, ppi: [PCU3359993359993]}
+      7:  {product: mv_switchgear_xfmr, category: electrical, ppi: [PCU335313335313A, PCU335311335311]}
+      8:  {product: lv_switchgear_busway_pdu, category: electrical, ppi: [PCU335313335313A, PCU3353133353133]}
+      11: {product: cdu,                category: cooling,    ppi: []}
+      12: {product: cold_plates,        category: cooling,    ppi: []}
+      13: {product: rdhx,               category: cooling,    ppi: []}
+  VRT:
+    company: VRT
+    rows:
+      6:  {product: ups_3ph,            category: electrical, ppi: [PCU3359993359993]}
+      7:  {product: lv_switchgear_busway_pdu, category: electrical, ppi: [PCU3353133353133]}
+      8:  {product: integrated_power_modules, category: electrical, ppi: [PCU335313335313A]}
+      11: {product: cdu,                category: cooling,    ppi: []}
+      12: {product: chillers_crah,      category: cooling,    ppi: [PCU333415333415, PCU3334153334152]}
+      13: {product: rdhx,               category: cooling,    ppi: []}
+  SU FP:
+    company: SU FP
+    rows:
+      6:  {product: ups_3ph,            category: electrical, ppi: [PCU3359993359993]}
+      7:  {product: mv_switchgear_xfmr, category: electrical, ppi: [PCU335313335313A, PCU335311335311]}
+      8:  {product: lv_switchgear_busway_pdu, category: electrical, ppi: [PCU335313335313A, PCU3353133353133]}
+      11: {product: cdu,                category: cooling,    ppi: []}
+      12: {product: chillers_crah,      category: cooling,    ppi: [PCU333415333415, PCU3334153334152]}
+      13: {product: rdhx,               category: cooling,    ppi: []}
+  ABB:
+    company: ABB
+    rows:
+      6:  {product: mv_switchgear_xfmr, category: electrical, ppi: [PCU335313335313A]}
+      7:  {product: lv_switchgear_busway_pdu, category: electrical, ppi: [PCU335313335313A, PCU3353133353133]}
+      8:  {product: ups_3ph,            category: electrical, ppi: [PCU3359993359993]}
+      11: {product: drives_motors,      category: cooling,    ppi: [PCU335314335314]}
