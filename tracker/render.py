@@ -25,6 +25,7 @@ from openpyxl.styles import Alignment, Font
 from openpyxl.utils import get_column_letter
 
 from . import chatter as chatter_mod
+from . import estimates as est_mod
 from . import levels
 from .ledger import COLUMNS, ROOT, Observation
 
@@ -51,6 +52,16 @@ def _pct(o: Observation) -> str:
 
 def _applies(o: Observation, row: dict) -> bool:
     return bool(set(o.products.split("|")) & {row["product"], row["category"], "all"})
+
+
+def _prev_month(month: str) -> str:
+    y, m = int(month[:4]), int(month[5:])
+    return f"{y - 1}-12" if m == 1 else f"{y}-{m - 1:02d}"
+
+
+def _est_money(est: dict, key: str = "value") -> str:
+    v = est[key]
+    return f"${v:,.0f}K per MW" if est["unit"] == "K per MW" else f"${v:,.0f} {est['unit']}"
 
 
 def _money(v: float) -> str:
@@ -173,6 +184,8 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
     wb = load_workbook(path)
     stats = {"filled": 0, "kept_manual": 0, "cleared": 0}
     this_month = date.today().strftime("%Y-%m")
+    inputs = est_mod.load_inputs()
+    anchor_col = cfg["estimates"]["workbook_anchor_column"]
     backtest: list[list] = []
     ppi = {(o.products[4:], o.obs_month, o.basis): o.pct_low for o in obs if o.source_type == "ppi"}
 
@@ -190,6 +203,17 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
                 cell = ws.cell(row=int(r), column=col)
                 ours = cell.comment is not None and cell.comment.text.startswith(MARK)
                 text, note = compose(month, company, row, obs, series, cfg)
+                est = est_prev = None
+                if month <= this_month:
+                    wb_anchor = ws.cell(row=int(r), column=anchor_col).value
+                    wb_anchor = wb_anchor if isinstance(wb_anchor, (int, float)) else None
+                    est = est_mod.estimate(cfg, company, row, month, wb_anchor, inputs, obs)
+                    est_prev = est_mod.estimate(cfg, company, row, _prev_month(month), wb_anchor, inputs, obs)
+                if est and not series.get(month):  # no observed price this month: show the estimate
+                    eline = (f"Est. {_est_money(est)} (anchor {_est_money(est, 'anchor')} {_mlabel(est['anchor_month'])}; "
+                             f"materials {_signed(est['materials_pct'])}, announced {_signed(est['letters_pct'])})")
+                    enote = f"ESTIMATE, not an observed price. Anchor: {est['anchor_source']}. Moves: {est['parts']}"
+                    text, note = "\n".join(x for x in (eline, text) if x), "\n".join(x for x in (enote, note) if x)
                 cline, cnote = chatter_line(posts, month, company, row)
                 if cline:
                     text, note = "\n".join(x for x in (text, cline) if x), "\n".join(x for x in (note, cnote) if x)
@@ -206,6 +230,8 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
                         next((round(e["change"], 2) for e in lv if e["change"] is not None), None),
                         "; ".join(l[11:] for l in text.split("\n") if l.startswith("Announced: ")),
                         cline[8:] if cline else None,
+                        _est_money(est) if est else None,
+                        round((est["value"] / est_prev["value"] - 1) * 100, 2) if est and est_prev else None,
                         cfg["ppi_series"][sid]["label"] if sid else "no index for this product",
                         ppi.get((sid, month, "mom")), ppi.get((sid, month, "yoy")),
                         "; ".join(f"{_pct(o)} {o.basis_detail} ({o.source_name})"
@@ -233,9 +259,9 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
     backtest.sort(key=lambda r: (r[1], str(r[2]), r[0]))
     _table(wb, cfg.get("backtest_sheet", "Backtest"),
            ["Month", "Company", "Product", "LEADING: price level", "LEADING: level change vs prior obs, %",
-            "LEADING: announced price actions", "LEADING: online chatter", "REPORTED: BLS index used", "REPORTED: index % over last month",
+            "LEADING: announced price actions", "LEADING: online chatter", "LEADING: model estimate", "LEADING: estimate % over last month", "REPORTED: BLS index used", "REPORTED: index % over last month",
             "REPORTED: index % over last year", "REPORTED: company / industry commentary"],
-           backtest, [9, 9, 38, 40, 14, 50, 50, 22, 12, 12, 60])
+           backtest, [9, 9, 38, 40, 14, 50, 50, 20, 12, 22, 12, 12, 60])
     _table(wb, cfg["log_sheet"], COLUMNS,
            [[getattr(o, k) for k in COLUMNS] for o in sorted(obs, key=lambda o: (o.obs_month, o.company, o.source_type))],
            [10, 9, 28, 16, 34, 8, 8, 44, 20, 34, 5, 50, 60, 11, 8, 11, 14])

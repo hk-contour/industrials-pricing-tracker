@@ -1,0 +1,50 @@
+# Estimated prices for rows where no price was observed that month.
+#
+#   estimate(month) = anchor
+#                     x (1 + sum over materials of  weight x (material price change since anchor month))
+#                     x (1 + announced list-price changes for that company since anchor month)
+#
+# Every number here is an assumption you can change. Estimates are marked "Est." in the workbook.
+
+estimates:
+  # The anchor is taken as the price level in this month; everything is moved from here.
+  anchor_month: 2025-11
+
+  # Default anchor: the workbook's own "Indicative $K/MW" column (replace the placeholders there with
+  # your cost-stack numbers and the estimates follow). Shown in $K per MW of IT load.
+  workbook_anchor_column: 27      # column AA
+
+  # Anchors in the row's own unit, where a public reference exists. These override the workbook column.
+  #   key = product key, or "COMPANY/product" for one company only
+  anchors:
+    chillers_crah:
+      price: 1150                 # midpoint of $900-$1,400 per ton, air-cooled screw / mag-bearing, equipment only
+      unit: ton
+      month: 2026-11
+      source: Terrapin Critical Group, "Data Center Chiller Cost and Lead Times in 2026"
+      url: https://terrapincg.com/news/data-center-chiller-cost-lead-times-2026
+
+  # Monthly market prices that move the estimate (Yahoo Finance futures, monthly average of daily closes).
+  materials:
+    copper:    {symbol: "HG=F",  label: COMEX copper}
+    aluminium: {symbol: "ALI=F", label: COMEX aluminium}
+    steel:     {symbol: "HRC=F", label: US hot-rolled coil}
+
+  # Share of the selling price assumed to move one-for-one with each material. ASSUMPTIONS, not
+  # measured: tune them against the Backtest tab.
+  weights:
+    ups_3ph:                  {copper: 0.08, steel: 0.05, aluminium: 0.03}
+    mv_switchgear_xfmr:       {copper: 0.15, steel: 0.12, aluminium: 0.02}
+    lv_switchgear_busway_pdu: {copper: 0.20, steel: 0.10, aluminium: 0.03}
+    integrated_power_modules: {copper: 0.12, steel: 0.12, aluminium: 0.02}
+    cdu:                      {copper: 0.08, steel: 0.10, aluminium: 0.03}
+    cold_plates:              {copper: 0.35, steel: 0.00, aluminium: 0.05}
+    rdhx:                     {copper: 0.15, steel: 0.10, aluminium: 0.10}
+    chillers_crah:            {copper: 0.10, steel: 0.10, aluminium: 0.05}
+    drives_motors:            {copper: 0.10, steel: 0.05, aluminium: 0.05}
+
+  # How much of an announced list-price change is assumed to stick (1.0 = all of it).
+  letter_pass_through: 1.0
+  # Announced actions the model should NOT apply (ids from data/observations.csv).
+  exclude_letters:
+    - 151df20583a1    # Eaton Jan-26 cuts were single-phase / endpoint UPS, not 3-phase data-centre UPS

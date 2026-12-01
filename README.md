@@ -29,6 +29,13 @@ leading view can be scored against it.
    Reddit is read through its own API once `REDDIT_CLIENT_ID` / `REDDIT_CLIENT_SECRET` are in `.env`
    (free "script" app at reddit.com/prefs/apps). Run with `python -m tracker chatter`.
 
+5. **Model estimates** (`config/estimates.yaml`): where no price was observed in a month, the cell shows
+   `Est. $202K per MW (anchor $180K per MW Nov-25; materials +9.1%, announced +3%)`. The anchor is the
+   workbook's own "Indicative $K/MW" column (or a per-unit reference where one is configured), moved by
+   copper, aluminium and steel prices and by the company's announced list-price changes. The material
+   weights are assumptions to tune against the `Backtest` tab. Replace the placeholder $K/MW values in the
+   workbook with your cost-stack numbers and the estimates follow on the next render.
+
 Reported series used only for the backtest: BLS producer price indices and company results commentary.
 
 ## Run it
