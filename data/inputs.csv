@@ -1,5 +1,5 @@
 month,material,symbol,price,days
-2023-12,aluminium,ALI=F,2188.1125,20
+2023-12,aluminium,ALI=F,2188.8289,19
 2024-01,aluminium,ALI=F,2190.631,21
 2024-02,aluminium,ALI=F,2172.2,20
 2024-03,aluminium,ALI=F,2216.125,20
@@ -35,8 +35,8 @@ month,material,symbol,price,days
 2026-09,aluminium,ALI=F,3419.4167,21
 2026-10,aluminium,ALI=F,3195.3182,22
 2026-11,aluminium,ALI=F,3060.1125,20
-2026-12,aluminium,ALI=F,2821.75,1
-2023-12,copper,HG=F,3.8515,20
+2026-12,aluminium,ALI=F,2850.6667,3
+2023-12,copper,HG=F,3.8485,19
 2024-01,copper,HG=F,3.8121,21
 2024-02,copper,HG=F,3.7966,20
 2024-03,copper,HG=F,3.9764,20
@@ -72,8 +72,8 @@ month,material,symbol,price,days
 2026-09,copper,HG=F,6.5809,21
 2026-10,copper,HG=F,6.5563,22
 2026-11,copper,HG=F,5.9456,20
-2026-12,copper,HG=F,5.5865,1
-2023-12,steel,HRC=F,1075.7,20
+2026-12,copper,HG=F,5.5815,3
+2023-12,steel,HRC=F,1077.6316,19
 2024-01,steel,HRC=F,1076.5238,21
 2024-02,steel,HRC=F,924.85,20
 2024-03,steel,HRC=F,802.6,20
@@ -109,4 +109,4 @@ month,material,symbol,price,days
 2026-09,steel,HRC=F,1234.381,21
 2026-10,steel,HRC=F,1290.2273,22
 2026-11,steel,HRC=F,1361.7,20
-2026-12,steel,HRC=F,1441.0,1
+2026-12,steel,HRC=F,1421.6667,3

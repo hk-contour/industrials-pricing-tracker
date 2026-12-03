@@ -74,6 +74,11 @@ estimates:
   # Announced actions the model should NOT apply (ids from data/observations.csv).
   exclude_letters:
     - 151df20583a1    # Eaton Jan-26 cuts were single-phase / endpoint UPS, not 3-phase data-centre UPS
+    # ABB China notice (eff. 19-Jan-26), found on a trade site. It is a China list-price action on
+    # components, so it stays in the log but does not move these US-dollar estimates.
+    - 3af4626892fc    # ABB China: smart power / smart building products +6-10%
+    - aaba4a1072ef    # ABB China: Emax / Tmax breakers +10%
+    - 4694b6c9d7bd    # ABB China: softstarters +8%
 
 # Every published price point found for the rows with no observable price. Listed on the "Evidence" tab.
 # quality: A = transacted or primary; B = named analyst / bank estimate; C = market report or blog; X = direction only
