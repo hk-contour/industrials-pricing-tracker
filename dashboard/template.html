@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Industrials Pricing Tracker</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* This file is a template: `python -m tracker dashboard` fills the data slot at the bottom and writes
+   dashboard/index.html. Edit wording, layout and colours here, never in index.html.
+   Layout: one reading column. Summary first, then the explorer (chart, month grid, source panel), then method. */
+:root {
+  --bg: #f2f4f7; --surface: #ffffff; --fg: #17202b; --muted: #5a6777; --line: #d7dde5; --accent: #1d4f8f;
+  /* confidence scale, weakest to strongest: fill for charts, tint + ink for cells and pills */
+  --c0: #c5362e; --c0-bg: #f9d5d1; --c0-ink: #7d1a14;
+  --c1: #e0782f; --c1-bg: #fbdfc8; --c1-ink: #7a3a0b;
+  --c2: #cf9d04; --c2-bg: #fbeebb; --c2-ink: #6a4f00;
+  --c3: #6ea312; --c3-bg: #e3f0c6; --c3-ink: #36520a;
+  --c4: #15803d; --c4-bg: #cfeeda; --c4-ink: #0c4a23;
+  /* OEM line colours (kept apart from the confidence hues) and the reported index */
+  --s0: #1d4f8f; --s1: #7a3ea1; --s2: #0e7c86; --s3: #7b5a3a; --ref: #8b96a3;
+  --display: "IBM Plex Sans Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10151b; --surface: #18202a; --fg: #e6ecf2; --muted: #98a6b5; --line: #2a3643; --accent: #8db9ee;
+    --c0: #e2574e; --c0-bg: #4d1c19; --c0-ink: #f7b9b4;
+    --c1: #e88a45; --c1-bg: #4b2a12; --c1-ink: #f6c7a3;
+    --c2: #d9ad26; --c2-bg: #43360c; --c2-ink: #f2dc8f;
+    --c3: #8cbf33; --c3-bg: #2b3b10; --c3-ink: #cde59a;
+    --c4: #2fa861; --c4-bg: #123a24; --c4-ink: #9fe0b9;
+    --s0: #7fb0ea; --s1: #c08fe0; --s2: #4fc3cd; --s3: #c9a57f; --ref: #7f8b98;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10151b; --surface: #18202a; --fg: #e6ecf2; --muted: #98a6b5; --line: #2a3643; --accent: #8db9ee;
+  --c0: #e2574e; --c0-bg: #4d1c19; --c0-ink: #f7b9b4;
+  --c1: #e88a45; --c1-bg: #4b2a12; --c1-ink: #f6c7a3;
+  --c2: #d9ad26; --c2-bg: #43360c; --c2-ink: #f2dc8f;
+  --c3: #8cbf33; --c3-bg: #2b3b10; --c3-ink: #cde59a;
+  --c4: #2fa861; --c4-bg: #123a24; --c4-ink: #9fe0b9;
+  --s0: #7fb0ea; --s1: #c08fe0; --s2: #4fc3cd; --s3: #c9a57f; --ref: #7f8b98;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.55 var(--body); }
+.page { max-width: 1180px; margin: 0 auto; padding: 36px 16px 56px; display: flex; flex-direction: column; gap: 36px; }
+header, section { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.eyebrow { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+h1 { font: 600 clamp(28px, 4vw, 38px)/1.12 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 600 21px/1.25 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 6px 0 0; }
+p { margin: 0; max-width: 70ch; }
+.lede { font-size: 17px; }
+.note { color: var(--muted); font-size: 13.5px; }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-family: var(--mono); font-variant-numeric: tabular-nums; font-weight: 500; }
+
+/* confidence classes */
+.l0 { --k: var(--c0); --kb: var(--c0-bg); --ki: var(--c0-ink); }
+.l1 { --k: var(--c1); --kb: var(--c1-bg); --ki: var(--c1-ink); }
+.l2 { --k: var(--c2); --kb: var(--c2-bg); --ki: var(--c2-ink); }
+.l3 { --k: var(--c3); --kb: var(--c3-bg); --ki: var(--c3-ink); }
+.l4 { --k: var(--c4); --kb: var(--c4-bg); --ki: var(--c4-ink); }
+.pill { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; background: var(--kb); color: var(--ki); }
+.sw { width: 12px; height: 12px; border-radius: 2px; flex: none; background: var(--k); }
+
+/* stacked bar */
+.gbar { display: flex; gap: 2px; width: 100%; height: 34px; }
+.gbar.slim { height: 16px; }
+.seg { display: flex; align-items: center; justify-content: center; min-width: 3px; overflow: hidden; white-space: nowrap; font: 500 12.5px var(--mono); color: #fff; background: var(--k); }
+.seg:first-child { border-radius: 4px 0 0 4px; } .seg:last-child { border-radius: 0 4px 4px 0; } .seg:only-child { border-radius: 4px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 13.5px; }
+.legend div { display: flex; align-items: center; gap: 7px; }
+.scale { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 14px; align-items: baseline; font-size: 13.5px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; }
+
+/* controls */
+.ctl { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.ctl label { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+.ctl select { font: inherit; font-size: 14px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 4px; background: var(--surface); color: var(--fg); max-width: 100%; }
+.segc { display: inline-flex; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+.segc button { font: inherit; font-size: 13.5px; padding: 6px 12px; border: 0; background: var(--surface); color: var(--fg); cursor: pointer; }
+.segc button[aria-pressed="true"] { background: var(--accent); color: var(--bg); }
+
+/* charts */
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px 16px; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.card h4 { margin: 0; font: 600 14px/1.3 var(--body); }
+.card .sub { font-size: 12.5px; color: var(--muted); }
+.multi { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; }
+svg { display: block; width: 100%; height: auto; overflow: visible; }
+svg text { font: 11px var(--mono); fill: var(--muted); }
+svg .grid { stroke: var(--line); stroke-width: 1; }
+svg .pt { cursor: pointer; stroke: var(--surface); stroke-width: 1.5; }
+svg .pt.sel { stroke: var(--fg); stroke-width: 2; }
+#tip { position: fixed; z-index: 10; pointer-events: none; display: none; background: var(--fg); color: var(--bg); font-size: 12.5px; line-height: 1.4; padding: 6px 9px; border-radius: 4px; max-width: 260px; }
+
+/* month grid */
+.frame { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; min-width: 0; }
+table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+th { text-align: left; font-weight: 600; font-size: 12px; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 9px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+.grid-t { min-width: 1120px; }
+.grid-t th.m, .grid-t td.m { text-align: center; padding: 5px 3px; }
+.grid-t td.lab { min-width: 220px; max-width: 280px; }
+.grid-t td.lab small { display: block; color: var(--muted); font-size: 12px; }
+.cell { display: block; width: 100%; min-width: 62px; border: 0; border-radius: 4px; padding: 5px 4px 4px; cursor: pointer; background: var(--kb); color: var(--ki); border-bottom: 3px solid var(--k); font: 500 12.5px var(--mono); font-variant-numeric: tabular-nums; }
+.cell small { display: block; font-size: 10.5px; font-weight: 400; opacity: .85; }
+.cell[aria-pressed="true"] { outline: 2px solid var(--fg); outline-offset: 1px; }
+.cell.obs { font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+/* source panel */
+.detail { background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--k); border-radius: 4px; padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.detail .top { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; }
+.detail .big { font: 600 28px/1.1 var(--display); }
+.detail .inner { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+.detail table { font-size: 13px; min-width: 760px; }
+.detail ul { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 80ch; }
+.formula { font: 13px/1.5 var(--mono); background: var(--bg); border-radius: 4px; padding: 10px 12px; overflow-x: auto; white-space: pre-wrap; }
+.q { color: var(--muted); font-style: italic; }
+.tag { font: 500 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted); border: 1px solid var(--line); border-radius: 3px; padding: 0 5px; white-space: nowrap; }
+details summary { cursor: pointer; font-size: 13.5px; color: var(--accent); width: fit-content; }
+details[open] summary { margin-bottom: 10px; }
+ul.plain { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; max-width: 72ch; }
+.src-t { min-width: 720px; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: no-preference) { .cell, .segc button { transition: background-color .12s; } }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <div class="eyebrow" id="eyebrow">First version</div>
+  <h1>Industrials Pricing Tracker</h1>
+  <p class="lede">Monthly price levels for data-centre electrical and cooling equipment at Eaton, Vertiv, Schneider Electric and ABB, built to pick up price moves before they appear in company results or the government price index.</p>
+  <p>Every month of every product has one number. The colour says how much direct price evidence sits behind it, and clicking a number shows each source, the count of prices, and the formula where the number is modelled.</p>
+</header>
+
+<section>
+  <h2 id="headline"></h2>
+  <p id="sumtext"></p>
+  <h3 id="bar1-h"></h3>
+  <div class="gbar" id="bar1" role="img"></div>
+  <div class="legend" id="leg1"></div>
+  <h3>All months</h3>
+  <div class="gbar slim" id="bar2" role="img"></div>
+  <div class="legend" id="leg2"></div>
+  <h3>What the colours mean</h3>
+  <div class="scale" id="scale"></div>
+  <p class="note">A price point is one listed, catalogued, quoted or published $ price for that product, read or dated in that month or the <span id="win"></span> months before it. Six prices from one dealer count as six points from one source. The thresholds are provisional and set in <span class="num">config/dashboard.yaml</span>.</p>
+</section>
+
+<section id="explore">
+  <h2>Explore by industry category or by OEM</h2>
+  <p>Industry view compares the OEMs within one product category. OEM view shows one company across its products. Click any number or chart point to see where it came from.</p>
+  <div class="ctl">
+    <div class="segc" role="group" aria-label="View"><button type="button" id="v-industry" aria-pressed="true">Industry view</button><button type="button" id="v-oem" aria-pressed="false">OEM view</button></div>
+    <label for="pick"><span id="pick-l">Category</span> <select id="pick"></select></label>
+  </div>
+  <div id="charts"></div>
+  <div class="frame"><table class="grid-t" id="grid"></table></div>
+  <p class="note">Underlined bold numbers are observed prices. The small figure under each number is the count of price points behind it. Units differ by row, so compare rows through the indexed chart, not the raw numbers.</p>
+  <div id="detail"></div>
+</section>
+
+<section>
+  <h2>Where the numbers come from</h2>
+  <div class="frame"><table class="src-t" id="sources"></table></div>
+  <ul class="plain" id="gaps"></ul>
+</section>
+
+<section>
+  <h2>How a modelled number is built</h2>
+  <p>Where no price was read for a month, the number starts from the last observed price, or from a published figure, and is moved by two things: the change in copper, aluminium and steel since that starting month, weighted by an assumed material share of the selling price, and any announced list-price change for that company and product.</p>
+  <div class="formula">estimate = starting price x (1 + sum of weight x material move) x (1 + announced list changes)</div>
+  <ul class="plain">
+    <li>The material weights are assumptions and have not been calibrated against realised prices.</li>
+    <li>A modelled line that looks flat means no new information arrived, not that prices held.</li>
+    <li>The government producer price index is shown for back-testing only. It never feeds a number.</li>
+    <li>Rows marked proxy only start from the indicative $K per MW figures in the original workbook, which are placeholders.</li>
+  </ul>
+</section>
+
+</div>
+<div id="tip"></div>
+
+<script>
+const D = /*TRACKER_DATA*/null;
+(function () {
+  if (!D) { document.getElementById("headline").textContent = "No data: run python -m tracker dashboard"; return; }
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+  const ml = m => MON[+m.slice(5) - 1] + "-" + m.slice(2, 4);
+  const LNAME = ["Proxy only", "Indirect", "Thin", "Moderate", "Strong"];
+  const T = D.thresholds;
+  const LDESC = [
+    "No price point. The workbook's placeholder $K per MW figure, moved by commodity prices.",
+    "No price point in the window. An earlier observed or published price, moved by the model.",
+    "At least one price point, but below the moderate bar. Includes several prices from a single source.",
+    `At least ${T.moderate.points} price points from ${T.moderate.sources} or more independent sources.`,
+    `At least ${T.strong.points} price points from ${T.strong.sources} or more independent sources.`];
+  const SCOL = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)"];
+  const companies = Object.keys(D.companies);
+  const link = (url, text) => /^https?:\/\//.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(text)}</a>` : esc(text);
+  const perUnit = r => r.unit === "$K per MW" ? "per MW" : r.unit.replace("$ ", "");
+  const fmt = (v, r) => r.unit === "$K per MW" ? "$" + Math.round(v).toLocaleString("en-US") + "K"
+    : "$" + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US"));
+  const pct = (a, b) => { const x = (a / b - 1) * 100; return (x >= 0 ? "+" : "") + x.toFixed(1) + "%"; };
+  const lastM = D.months[D.months.length - 1];
+  const state = { view: "industry", product: null, company: companies[0], row: null, month: lastM };
+
+  $("eyebrow").textContent = `First version · built ${D.built} · ${ml(D.months[0])} to ${ml(lastM)}`;
+  $("win").textContent = T.window_months;
+
+  /* ---------- summary ---------- */
+  function bars() {
+    const latest = [0, 0, 0, 0, 0], all = [0, 0, 0, 0, 0];
+    D.rows.forEach(r => r.cells.forEach(c => { all[c.lvl]++; if (c.m === lastM) latest[c.lvl]++; }));
+    const nRows = D.rows.length, good = latest[3] + latest[4];
+    $("headline").textContent = (good ? `${good} of ${nRows} product rows have moderate or strong price evidence in ${ml(lastM)}`
+      : `No product row reaches ${T.moderate.points} price points from ${T.moderate.sources} sources in ${ml(lastM)}`)
+      + `; ${latest[0]} rest on proxies alone`;
+    const obs = D.rows.filter(r => r.cells.some(c => c.m === lastM && c.kind === "observed")).length;
+    $("sumtext").textContent = `The tracker covers ${nRows} product rows across ${companies.length} OEMs and ${all.reduce((a, b) => a + b)} monthly numbers. `
+      + `In ${ml(lastM)}, ${obs} rows have a price read that month, ${latest[2]} have at least one price point in the window, `
+      + `${latest[1]} rest on an older price moved by the model and ${latest[0]} on a placeholder.`;
+    const draw = (bar, leg, counts, what) => {
+      const tot = counts.reduce((a, b) => a + b);
+      const order = [4, 3, 2, 1, 0];
+      bar.setAttribute("aria-label", what + ": " + order.map(i => `${counts[i]} ${LNAME[i].toLowerCase()}`).join(", "));
+      bar.innerHTML = order.filter(i => counts[i]).map(i =>
+        `<span class="seg l${i}" style="flex:${counts[i]} 1 0" data-tip="${LNAME[i]}: ${counts[i]} of ${tot}">${counts[i] / tot > .08 ? counts[i] : ""}</span>`).join("");
+      leg.innerHTML = order.map(i => `<div class="l${i}"><span class="sw"></span><span class="num">${counts[i]}</span> ${LNAME[i].toLowerCase()}</div>`).join("");
+    };
+    $("bar1-h").textContent = `Product rows in ${ml(lastM)}`;
+    draw($("bar1"), $("leg1"), latest, "Product rows by confidence");
+    draw($("bar2"), $("leg2"), all, "Monthly numbers by confidence");
+    $("scale").innerHTML = [4, 3, 2, 1, 0].map(i => `<div class="l${i}"><span class="pill">${LNAME[i]}</span></div><div>${esc(LDESC[i])}</div>`).join("");
+  }
+
+  /* ---------- charts ---------- */
+  function niceTicks(lo, hi, n) {
+    const span = hi - lo || Math.abs(hi) || 1, raw = span / n, p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= raw);
+    const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) out.push(+v.toFixed(6));
+    return out;
+  }
+  function lineChart(host, series, opt) {
+    const W = Math.max(280, host.clientWidth), H = opt.h, L = 50, R = 14, Tp = 10, B = 24;
+    const ys = series.flatMap(s => s.pts.map(p => p.y));
+    let lo = Math.min(...ys), hi = Math.max(...ys); const pad = (hi - lo || hi * .02 || 1) * .12; lo -= pad; hi += pad;
+    const x = m => L + (W - L - R) * D.months.indexOf(m) / (D.months.length - 1);
+    const y = v => Tp + (H - Tp - B) * (1 - (v - lo) / (hi - lo));
+    const tf = v => opt.tick ? opt.tick(v) : v.toLocaleString("en-US");
+    const every = W < 420 ? 3 : W < 640 ? 2 : 1;
+    let s = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(opt.label)}">`;
+    niceTicks(lo, hi, 4).forEach(t => { s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${tf(t)}</text>`; });
+    D.months.forEach((m, i) => { if ((D.months.length - 1 - i) % every === 0) s += `<text x="${x(m)}" y="${H - 6}" text-anchor="middle">${ml(m)}</text>`; });
+    series.forEach(se => {
+      if (!se.pts.length) return;
+      s += `<path d="${se.pts.map((p, i) => (i ? "L" : "M") + x(p.m).toFixed(1) + " " + y(p.y).toFixed(1)).join(" ")}" fill="none" stroke="${se.color}" stroke-width="${se.ref ? 1.5 : 2}" ${se.ref ? 'stroke-dasharray="5 4"' : ""}/>`;
+      if (!se.ref) se.pts.forEach(p => {
+        const sel = state.row === p.row && state.month === p.m;
+        s += `<circle class="pt${sel ? " sel" : ""}" cx="${x(p.m).toFixed(1)}" cy="${y(p.y).toFixed(1)}" r="${sel ? 6 : 4.5}" fill="var(--c${p.lvl})" data-row="${esc(p.row)}" data-m="${p.m}" data-tip="${esc(p.tip)}" tabindex="0" role="button" aria-label="${esc(p.tip)}"/>`;
+      });
+    });
+    host.innerHTML = s + "</svg>";
+  }
+  function rowsInView() {
+    return state.view === "industry" ? D.rows.filter(r => r.product === state.product) : D.rows.filter(r => r.company === state.company);
+  }
+  function drawCharts() {
+    const rows = rowsInView(), host = $("charts");
+    const tipFor = (r, c) => `${D.companies[r.company]} ${ml(c.m)}: ${fmt(c.v, r)} ${perUnit(r)}. ${LNAME[c.lvl]}, ${c.n} price point${c.n === 1 ? "" : "s"}`;
+    if (state.view === "industry") {
+      const sids = [...new Set(rows.flatMap(r => r.ppi))];
+      const series = rows.map(r => ({ name: D.companies[r.company], color: SCOL[companies.indexOf(r.company)],
+        pts: r.cells.map(c => ({ m: c.m, y: c.v / r.cells[0].v * 100, lvl: c.lvl, row: r.id, tip: tipFor(r, c) })) }));
+      sids.forEach(sid => series.push({ name: "Reported: " + D.ppi_series[sid].label, color: "var(--ref)", ref: true,
+        pts: (D.ppi_index[sid] || []).map(p => ({ m: p[0], y: p[1] })) }));
+      const key = r => r.cells.map(c => c.v).join(","), twins = rows.filter((r, i) => rows.some((q, j) => j < i && key(q) === key(r)));
+      const twinNote = twins.map(r => { const q = rows.find(x => x !== r && key(x) === key(r)); return `${D.companies[q.company]} and ${D.companies[r.company]} use the same market-wide prices here, so their lines overlap.`; }).join(" ");
+      host.innerHTML = `<div class="card"><h4>${esc(D.products[state.product])}: price index, ${ml(D.months[0])} = 100</h4>
+        <div class="sub">Each OEM's number divided by its own ${ml(D.months[0])} value, so rows in different units can be compared. Point colour is the confidence level.</div>
+        <div id="ch0"></div><div class="legend">${series.map(se => `<div><span class="sw" style="background:${se.color};height:${se.ref ? 2 : 3}px;width:18px"></span>${esc(se.name)}</div>`).join("")}</div>
+        ${twinNote ? `<div class="sub">${esc(twinNote)}</div>` : ""}
+        ${sids.length ? `<div class="sub">Dashed lines are the government producer price index for the closest category, through ${ml(D.ppi_through)}. They are reported after the fact and used only to check the tracker.</div>` : ""}</div>`;
+      lineChart($("ch0"), series, { h: 260, label: "Indexed price by OEM", tick: v => v.toFixed(v % 1 ? 1 : 0) });
+    } else {
+      host.innerHTML = `<div class="multi">${rows.map((r, i) => `<div class="card"><h4>${esc(r.name)}</h4><div class="sub">${esc(r.unit)} · ${fmt(r.cells[r.cells.length - 1].v, r)} in ${ml(lastM)}, ${pct(r.cells[r.cells.length - 1].v, r.cells[0].v)} since ${ml(r.cells[0].m)}</div><div id="ch${i}"></div></div>`).join("")}</div>`;
+      rows.forEach((r, i) => lineChart($("ch" + i), [{ name: r.name, color: "var(--muted)",
+        pts: r.cells.map(c => ({ m: c.m, y: c.v, lvl: c.lvl, row: r.id, tip: tipFor(r, c) })) }],
+        { h: 170, label: r.name + " price by month", tick: v => r.unit === "$K per MW" ? v + "K" : v >= 1000 ? (v / 1000).toFixed(v % 1000 ? 1 : 0) + "K" : String(v) }));
+    }
+  }
+
+  /* ---------- month grid ---------- */
+  function drawGrid() {
+    const rows = rowsInView();
+    let h = `<thead><tr><th>${state.view === "industry" ? "OEM" : "Product"}</th><th>Unit</th>${D.months.map(m => `<th class="m">${ml(m)}</th>`).join("")}</tr></thead><tbody>`;
+    rows.forEach(r => {
+      const by = Object.fromEntries(r.cells.map(c => [c.m, c]));
+      h += `<tr><td class="lab">${state.view === "industry" ? `<strong>${esc(D.companies[r.company])}</strong><small>${esc(r.name)}</small>` : `<strong>${esc(r.name)}</strong><small>${esc(r.portfolio)}</small>`}</td><td class="num">${esc(perUnit(r))}</td>`;
+      D.months.forEach(m => {
+        const c = by[m];
+        h += c ? `<td class="m"><button type="button" class="cell l${c.lvl}${c.kind === "observed" ? " obs" : ""}" data-row="${esc(r.id)}" data-m="${m}" aria-pressed="${state.row === r.id && state.month === m}" title="${LNAME[c.lvl]}: ${c.n} price point${c.n === 1 ? "" : "s"} from ${c.s} source${c.s === 1 ? "" : "s"}">${fmt(c.v, r)}<small>n=${c.n}</small></button></td>` : `<td class="m"></td>`;
+      });
+      h += "</tr>";
+    });
+    $("grid").innerHTML = h + "</tbody>";
+  }
+
+  /* ---------- source panel ---------- */
+  function partsList(parts) {
+    return parts ? "<ul>" + parts.split("; ").map(p => {
+      const m = p.match(/^(\w+) ([+-][\d.]+%) x ([\d.]+)$/);
+      return "<li>" + (m ? `${esc((D.materials[m[1]] || {}).label || m[1])} ${m[2]} since the starting month, at an assumed ${(+m[3] * 100).toFixed(0)}% share of the price` : esc(p)) + "</li>";
+    }).join("") + "</ul>" : "";
+  }
+  function drawDetail() {
+    const r = D.rows.find(x => x.id === state.row), c = r && r.cells.find(x => x.m === state.month);
+    if (!c) { $("detail").innerHTML = ""; return; }
+    const h = c.how, prev = r.cells[r.cells.indexOf(c) - 1];
+    let made;
+    if (h.kind === "observed") {
+      made = `<p>Observed. This is the median of ${h.n} ${esc((D.platforms[h.price_type] || h.price_type).toLowerCase())} price${h.n === 1 ? "" : "s"} for ${esc(h.basket)}, each divided by its size. ${h.fresh === h.n ? "All were read this month." : `${h.fresh} were read this month and the rest carried from an earlier read.`}</p>`;
+    } else if (h.kind === "carried") {
+      made = `<p>Modelled from an observed price. No full set of prices was read for ${ml(c.m)}, so the level observed in ${ml(h.base_month)} is moved by the change in the model index between the two months.</p>
+        <div class="formula">${fmt(h.base, r)} (${ml(h.base_month)}) x ${h.index_m} / ${h.index_base} = ${fmt(c.v, r)}</div>
+        <p class="note">Model index for ${ml(c.m)}, measured from ${ml(h.index_from)}:</p>${partsList(h.parts)}`;
+    } else {
+      const a = r.unit === "$K per MW" ? "$" + Math.round(h.anchor).toLocaleString("en-US") + "K" : "$" + (+h.anchor).toLocaleString("en-US");
+      made = `<p>${h.kind === "placeholder" ? "Proxy only. No price for this product has been found in any public source. The starting figure is the indicative $K per MW placeholder from the original workbook, not a market price."
+        : `Modelled from a published figure: ${link(h.anchor_url, h.anchor_source)}.`}</p>
+        <div class="formula">${a} (${ml(h.anchor_month)}) x (1 ${h.materials_pct >= 0 ? "+" : "-"} ${Math.abs(h.materials_pct).toFixed(2)}% materials) x (1 ${h.letters_pct >= 0 ? "+" : "-"} ${Math.abs(h.letters_pct).toFixed(2)}% announced changes) = ${fmt(c.v, r)}</div>${partsList(h.parts)}`;
+    }
+    let pts = "";
+    if (c.n) {
+      pts = `<h3>${c.n} price point${c.n === 1 ? "" : "s"} from ${c.s} source${c.s === 1 ? "" : "s"}</h3><div class="inner"><table><thead><tr><th>Item</th><th class="r">Price</th><th class="r">Per unit</th><th>Platform</th><th>Source</th><th>Read or dated</th></tr></thead><tbody>`
+        + c.p.map(([i, fresh]) => { const p = D.prices[i]; return `<tr><td>${esc(p.item)}</td><td class="r num">$${p.price.toLocaleString("en-US")}</td><td class="r num">$${p.unit_price.toLocaleString("en-US")} per ${esc(p.unit)}</td><td>${esc(D.platforms[p.type] || p.type)}</td><td>${link(p.url, p.source)}</td><td>${esc(p.read)}${fresh ? "" : ` <span class="tag">carried from ${ml(p.month)}</span>`}</td></tr>`; }).join("")
+        + c.e.map(i => { const e = D.evidence[i]; return `<tr><td>${esc(e.basis)}</td><td class="r num" colspan="2">${esc(e.figure)}</td><td>${esc(D.platforms["evidence_" + e.quality] || e.quality)}</td><td>${link(e.url, e.source)}</td><td>${esc(e.date)} <span class="tag">published figure</span></td></tr>`; }).join("")
+        + "</tbody></table></div>";
+      if (h.kind !== "observed") pts += `<p class="note">These prices support the level but do not set this month's number, which is modelled as shown above${c.e.length ? ". Published figures can be for a different size or unit than this row" : ""}.</p>`;
+    }
+    const acts = c.a.length ? "<h3>Announced price changes taking effect this month</h3><ul>" + c.a.map(i => { const a = D.actions[i];
+      return `<li><strong>${esc(a.pct)}</strong> ${esc(a.detail)}, ${esc(a.scope)}. ${esc(a.type)}, ${link(a.url, a.source)} <span class="tag">${a.excluded ? "logged, not applied" : a.applied ? "applied to estimates" : "date only"}</span>${a.verified ? "" : ' <span class="tag">unverified</span>'}${a.quote ? `<br><span class="q">"${esc(a.quote)}"</span>` : ""}</li>`; }).join("") + "</ul>" : "";
+    const posts = c.c.length ? "<h3>Forum posts this month</h3><ul>" + c.c.map(i => { const p = D.posts[i];
+      return `<li><strong>${esc(p.signal)}</strong>${p.value ? ": " + esc(p.value) : ""}. ${link(p.url, p.source)}, ${esc(p.posted)}<br><span class="q">"${esc(p.quote)}"</span></li>`; }).join("") + "</ul>" : "";
+    const ppi = c.ppi.length ? "<h3>Reported afterwards (back-test only)</h3><ul>" + c.ppi.map(([sid, mom, yoy]) =>
+      `<li>${esc(D.ppi_series[sid].title)}: ${mom >= 0 ? "+" : ""}${mom}% on the month${yoy == null ? "" : `, ${yoy >= 0 ? "+" : ""}${yoy}% on the year`} (US producer price index)</li>`).join("") + "</ul>" : "";
+    const others = r.refs.filter(i => !c.e.includes(i));
+    const refs = others.length ? `<details><summary>${others.length} other published figure${others.length === 1 ? "" : "s"} for this product, outside this month's window</summary><ul>` + others.map(i => { const e = D.evidence[i];
+      return `<li><strong>${esc(e.figure)}</strong> (${esc(e.date)}). ${esc(e.basis)}. ${link(e.url, e.source)}</li>`; }).join("") + "</ul></details>" : "";
+    $("detail").innerHTML = `<div class="detail l${c.lvl}" id="panel"><div class="top"><span class="eyebrow">${esc(D.companies[r.company])} · ${esc(r.name)} · ${ml(c.m)}</span></div>
+      <div class="top"><span class="big num">${fmt(c.v, r)}</span><span>${esc(perUnit(r))}</span><span class="pill">${LNAME[c.lvl]}</span>${prev ? `<span class="note">${pct(c.v, prev.v)} on ${ml(prev.m)}</span>` : ""}</div>
+      <p>${esc(LDESC[c.lvl])}</p><h3>How this number was made</h3>${made}${pts}${acts}${posts}${ppi}${refs}</div>`;
+  }
+
+  /* ---------- sources ---------- */
+  function drawSources() {
+    const k = D.counts, byType = {};
+    D.prices.forEach(p => byType[p.type] = (byType[p.type] || 0) + 1);
+    const types = Object.entries(byType).map(([t, n]) => `${n} ${(D.platforms[t] || t).toLowerCase()}`).join(", ");
+    const rows = [
+      ["Listed prices", k.prices, types, "Set the observed numbers directly"],
+      ["Published figures", k.evidence, "Analyst notes, a bank bill of materials, a purchase-order review, market reports", "Starting prices for the liquid-cooling and chiller estimates"],
+      ["Announced price changes", k.actions, "Manufacturer price letters and distributor notices", "Move the estimates from their effective month"],
+      ["Commodity prices", Object.keys(D.materials).length + " series", Object.values(D.materials).map(m => m.label).join(", ") + ", monthly average of daily closes", "Move the estimates each month"],
+      ["Forum posts", k.posts, "Electrician and data-centre forums", "Shown as a signal; no prices found so far"],
+      ["Government price index", k.ppi, "US producer price index, monthly, through " + ml(D.ppi_through), "Back-testing only"],
+      ["Company and industry commentary", k.other, "Earnings price contribution, industry reports", "Back-testing only"]];
+    $("sources").innerHTML = "<thead><tr><th>Kind of source</th><th class=\"r\">Data points</th><th>Platforms</th><th>How it is used</th></tr></thead><tbody>"
+      + rows.map(r => `<tr><td><strong>${r[0]}</strong></td><td class="r num">${r[1]}</td><td>${esc(r[2])}</td><td>${r[3]}</td></tr>`).join("") + "</tbody>";
+    $("gaps").innerHTML = [
+      k.reddit ? "" : "<li>Reddit is not connected. It needs API credentials before its threads can be read.</li>",
+      "<li>X has not produced a usable price post for these products.</li>",
+      "<li>Large UPS, switchgear line-ups, busway and power modules are sold on quotes. No public price has been found for any of them, so those rows stay proxy only until quotes are entered by hand.</li>",
+      "<li>Several manufacturer and reseller sites refuse automated reads, so price letters come mainly from distributors and trade sites.</li>"].join("");
+  }
+
+  /* ---------- wiring ---------- */
+  function fillPick() {
+    const ind = state.view === "industry";
+    $("pick-l").textContent = ind ? "Category" : "OEM";
+    const opts = ind ? Object.keys(D.products).filter(k => D.rows.some(r => r.product === k)).map(k => [k, D.products[k] + " (" + D.rows.filter(r => r.product === k).length + ")"])
+      : companies.map(k => [k, D.companies[k] + " (" + k + ")"]);
+    $("pick").innerHTML = opts.map(([v, t]) => `<option value="${esc(v)}">${esc(t)}</option>`).join("");
+    $("pick").value = ind ? state.product : state.company;
+    $("v-industry").setAttribute("aria-pressed", ind); $("v-oem").setAttribute("aria-pressed", !ind);
+  }
+  function draw(keepSel) {
+    const rows = rowsInView();
+    if (!keepSel || !rows.some(r => r.id === state.row)) { state.row = rows[0] && rows[0].id; state.month = lastM; }
+    drawCharts(); drawGrid(); drawDetail();
+  }
+  function select(row, m, scroll) {
+    state.row = row; state.month = m; drawCharts(); drawGrid(); drawDetail();
+    if (scroll) { const p = $("panel"); if (p) p.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); }
+  }
+  state.product = "mv_switchgear_xfmr" in D.products ? "mv_switchgear_xfmr" : Object.keys(D.products)[0];
+  $("v-industry").addEventListener("click", () => { state.view = "industry"; fillPick(); draw(); });
+  $("v-oem").addEventListener("click", () => { state.view = "oem"; fillPick(); draw(); });
+  $("pick").addEventListener("change", e => { if (state.view === "industry") state.product = e.target.value; else state.company = e.target.value; draw(); });
+  const pick = e => { const t = e.target.closest("[data-row][data-m]"); if (t) select(t.dataset.row, t.dataset.m, true); };
+  $("grid").addEventListener("click", pick); $("charts").addEventListener("click", pick);
+  $("charts").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(e); } });
+  const tip = $("tip");
+  document.addEventListener("pointermove", e => {
+    const t = e.target.closest ? e.target.closest("[data-tip]") : null;
+    if (!t) { tip.style.display = "none"; return; }
+    tip.textContent = t.dataset.tip; tip.style.display = "block";
+    const w = tip.offsetWidth; tip.style.left = Math.max(8, Math.min(e.clientX + 12, innerWidth - w - 8)) + "px"; tip.style.top = (e.clientY + 14) + "px";
+  });
+  let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(drawCharts, 150); });
+
+  bars(); fillPick(); draw(); drawSources();
+})();
+</script>
+</body>
+</html>

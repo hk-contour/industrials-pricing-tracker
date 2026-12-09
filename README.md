@@ -87,3 +87,16 @@ workbook. Add `ANTHROPIC_API_KEY` as a repository secret.
 - Many reseller sites refuse scripted reads, and no public price was found for switchgear line-ups or
   liquid cooling.
 - Cells written by the tracker are replaced on each render; cells you type yourself are kept.
+
+## Dashboard
+
+`python -m tracker dashboard` builds `dashboard/index.html`, a single self-contained page with the same numbers as
+the workbook (`refresh` runs it as its last step). It adds:
+
+- an industry view (OEMs compared within one product category, indexed) and an OEM view (one company across its products)
+- a confidence colour per month, based on how many direct price points sit behind the number and from how many
+  independent sources; thresholds are in `config/dashboard.yaml`
+- a source panel for every number: each price point with its platform and link, the count of prices, the formula
+  where the number is modelled, and that month's announced changes, forum posts and government index reading
+
+Edit the page in `dashboard/template.html`; `index.html` is overwritten on every build.

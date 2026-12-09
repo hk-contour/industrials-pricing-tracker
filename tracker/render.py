@@ -153,6 +153,39 @@ def compose(month: str, company: str, row: dict, obs: list[Observation], series:
     return "\n".join(lines), "\n".join(notes)
 
 
+def row_values(cfg: dict, prices: list, obs: list[Observation], inputs: dict, company: str, row: dict,
+               months: list[str], wb_anchor: float | None) -> tuple[dict, dict, dict, str, dict]:
+    """One number per month for a product row, in one unit. Shared by the workbook and the dashboard.
+
+    Returns (series, est, observed, unit, values); values[month] = (value, is_observed, how).
+     - observed price where there is one
+     - otherwise the nearest observed price carried by the model's index, or, for rows with no
+       observed price at all, the anchor moved by the model"""
+    series = level_series(prices, company, row["product"])
+    series = {m: [e for e in es if e["n"] >= cfg["baskets"].get(e["basket"], {}).get("min_items", 1)]
+              for m, es in series.items()}
+    est = {m: est_mod.estimate(cfg, company, row, m, wb_anchor, inputs, obs) for m in months}
+    factor = {m: e["value"] / e["anchor"] for m, e in est.items() if e}
+    observed = {m: series[m][0] for m in months if series.get(m)}
+    unit = (f"per {next(iter(observed.values()))['unit']}" if observed
+            else next((e["unit"] for e in est.values() if e), ""))
+    values: dict[str, tuple[float, bool, str]] = {}
+    for m in months:
+        if m in observed:
+            values[m] = (observed[m]["level"], True, "")
+        elif observed:
+            prior = [x for x in observed if x < m]
+            m0 = max(prior) if prior else min(observed)
+            if m in factor and m0 in factor:
+                values[m] = (observed[m0]["level"] * factor[m] / factor[m0], False,
+                             f"observed {_money(observed[m0]['level'])} {unit} in {_mlabel(m0)}, moved by the model")
+        elif est.get(m):
+            values[m] = (est[m]["value"], False,
+                         f"anchor {_est_money(est[m], 'anchor')} in {_mlabel(est[m]['anchor_month'])} "
+                         f"({est[m]['anchor_source']}), moved by the model")
+    return series, est, observed, unit, values
+
+
 # ---------- sheets ----------
 
 def _table(wb, name: str, header: list[str], rows: list[list], widths: list[int]) -> None:
@@ -208,36 +241,10 @@ def render(cfg: dict, obs: list[Observation], prices: list[levels.Price], posts:
         months = [m for m in month_cols if m <= this_month]
         for r, row in sc["rows"].items():
             r = int(r)
-            series = level_series(prices, company, row["product"])
-            series = {m: [e for e in es if e["n"] >= cfg["baskets"].get(e["basket"], {}).get("min_items", 1)]
-                      for m, es in series.items()}
             product_name = ws.cell(row=r, column=3).value
             wb_anchor = ws.cell(row=r, column=anchor_col).value
             wb_anchor = wb_anchor if isinstance(wb_anchor, (int, float)) else None
-
-            # One number per month, in one unit per row.
-            #  - observed price where there is one (ACTUAL)
-            #  - otherwise the nearest observed price carried by the model's index, or, for rows with no
-            #    observed price at all, the anchor moved by the model (ESTIMATE)
-            est = {m: est_mod.estimate(cfg, company, row, m, wb_anchor, inputs, obs) for m in months}
-            factor = {m: e["value"] / e["anchor"] for m, e in est.items() if e}
-            observed = {m: series[m][0] for m in months if series.get(m)}
-            unit = (f"per {next(iter(observed.values()))['unit']}" if observed
-                    else next((e["unit"] for e in est.values() if e), ""))
-            values: dict[str, tuple[float, bool, str]] = {}
-            for m in months:
-                if m in observed:
-                    values[m] = (observed[m]["level"], True, "")
-                elif observed:
-                    prior = [x for x in observed if x < m]
-                    m0 = max(prior) if prior else min(observed)
-                    if m in factor and m0 in factor:
-                        values[m] = (observed[m0]["level"] * factor[m] / factor[m0], False,
-                                     f"observed {_money(observed[m0]['level'])} {unit} in {_mlabel(m0)}, moved by the model")
-                elif est.get(m):
-                    values[m] = (est[m]["value"], False,
-                                 f"anchor {_est_money(est[m], 'anchor')} in {_mlabel(est[m]['anchor_month'])} "
-                                 f"({est[m]['anchor_source']}), moved by the model")
+            series, est, observed, unit, values = row_values(cfg, prices, obs, inputs, company, row, months, wb_anchor)
             if values:
                 chart_rows.append((r, str(product_name), "$K per MW" if unit == "K per MW" else f"$ {unit}"))
 

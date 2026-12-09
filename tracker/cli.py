@@ -7,7 +7,8 @@
   notices   collect announced price actions: letters / notices / commentary (needs an Anthropic key)
   ppi       refresh BLS producer-price data (reported series, used for the Backtest sheet)
   render    write everything into the workbook
-  refresh   levels + inputs + ppi + notices + chatter + render  (what the scheduled job runs)
+  dashboard build the interactive page (dashboard/index.html) from the same data
+  refresh   levels + inputs + ppi + notices + chatter + render + dashboard  (what the scheduled job runs)
   add       append one % observation by hand
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ import yaml
 from dotenv import load_dotenv
 from openpyxl import load_workbook
 
-from . import chatter, estimates, ledger, levels, ppi, render
+from . import chatter, dashboard, estimates, ledger, levels, ppi, render
 from .ledger import ROOT, Observation
 
 load_dotenv(ROOT / ".env", override=True)  # override: an empty exported key must not shadow .env
@@ -33,6 +34,7 @@ def load_cfg() -> dict:
     cfg.update(yaml.safe_load((ROOT / "config" / "baskets.yaml").read_text()))
     cfg.update(yaml.safe_load((ROOT / "config" / "chatter.yaml").read_text()))
     cfg.update(yaml.safe_load((ROOT / "config" / "estimates.yaml").read_text()))
+    cfg.update(yaml.safe_load((ROOT / "config" / "dashboard.yaml").read_text()))
     return cfg
 
 
@@ -108,6 +110,10 @@ def cmd_render(cfg, args):
     print(f"render: {stats}")
 
 
+def cmd_dashboard(cfg, args):
+    print(f"dashboard: {dashboard.write(cfg, ledger.load(), levels.load(), chatter.load())}")
+
+
 def cmd_refresh(cfg, args):
     cmd_levels(cfg, args)
     cmd_inputs(cfg, args)
@@ -115,6 +121,7 @@ def cmd_refresh(cfg, args):
     cmd_notices(cfg, args)
     cmd_chatter(cfg, args)
     cmd_render(cfg, args)
+    cmd_dashboard(cfg, args)
 
 
 def cmd_add(cfg, args):
@@ -148,6 +155,7 @@ def main() -> None:
         s.add_argument("--no-search", action="store_true", help="only the fixed pages, skip web search discovery")
         s.add_argument("--out", help="write the workbook to this path instead of in place")
     sub.add_parser("render").add_argument("--out")
+    sub.add_parser("dashboard")
     a = sub.add_parser("add")
     a.add_argument("--month", required=True); a.add_argument("--company", required=True)
     a.add_argument("--products", required=True, help="pipe-separated product keys, or electrical|cooling|all")
@@ -159,7 +167,7 @@ def main() -> None:
     a.add_argument("--url", default=""); a.add_argument("--quote", default="")
     a.add_argument("--published", default=""); a.add_argument("--verified", default="yes", choices=["yes", "no"])
     args = p.parse_args()
-    {"chatter": cmd_chatter, "inputs": cmd_inputs, "levels": cmd_levels, "quote": cmd_quote, "ppi": cmd_ppi, "notices": cmd_notices, "render": cmd_render, "refresh": cmd_refresh, "add": cmd_add}[args.cmd](load_cfg(), args)
+    {"chatter": cmd_chatter, "inputs": cmd_inputs, "levels": cmd_levels, "quote": cmd_quote, "ppi": cmd_ppi, "notices": cmd_notices, "render": cmd_render, "dashboard": cmd_dashboard, "refresh": cmd_refresh, "add": cmd_add}[args.cmd](load_cfg(), args)
 
 
 if __name__ == "__main__":

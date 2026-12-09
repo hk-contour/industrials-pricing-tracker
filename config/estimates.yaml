@@ -118,3 +118,5 @@ evidence:
   - {date: 2026-08, product: rdhx, company: MARKET, figure: "~$17K per rack", basis: "Rear-door heat exchanger entry price", quality: C,
      source: "StackedAI", url: "https://stackedai.net/liquid-cooling-retrofit-cost-legacy-data-center/",
      quote: "RDHx enters at about $17K"}
+  - {date: 2026-11, product: chillers_crah, company: MARKET, figure: "$900-1,400 per ton", basis: "Air-cooled screw / magnetic-bearing chillers, equipment only", quality: C,
+     source: "Terrapin Critical Group", url: "https://terrapincg.com/news/data-center-chiller-cost-lead-times-2026", quote: ""}

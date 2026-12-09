@@ -1,0 +1,48 @@
+# Dashboard settings: names shown on the page and the confidence scale used to colour every cell.
+#
+# The scale counts DIRECT PRICE POINTS behind a month's number, not whether the number is observed:
+#   a price point = one listed, catalogued, quoted or published $ price for that product,
+#   read or dated in that month or in the `window_months` before it.
+# Edit the thresholds freely; the page recolours on the next build (python -m tracker dashboard).
+
+dashboard:
+  title: Industrials Pricing Tracker
+  out: dashboard/index.html
+
+  confidence:
+    window_months: 6
+    strong:   {points: 10, sources: 3}   # at least this many price points from this many independent sources
+    moderate: {points: 5,  sources: 2}
+    # below "moderate" with at least one price point = thin
+    # no price point, but an earlier observed or published price moved by the model = indirect
+    # no price point and only the workbook $K/MW placeholder moved by the model = proxy only
+
+  company_names:
+    ETN: Eaton
+    VRT: Vertiv
+    SU FP: Schneider Electric
+    ABB: ABB
+
+  # Industry view: one entry per product key in config/products.yaml
+  product_labels:
+    ups_3ph: UPS (3-phase, data centre)
+    mv_switchgear_xfmr: MV switchgear and transformers
+    lv_switchgear_busway_pdu: LV switchgear, busway and PDU
+    integrated_power_modules: Integrated power modules
+    cdu: Liquid cooling CDU
+    cold_plates: Cold plates and liquid loops
+    rdhx: Rear-door heat exchangers and in-row cooling
+    chillers_crah: Chillers and CRAH
+    drives_motors: Drives and motors (cooling plant)
+
+  # How each kind of source is named on the page
+  platforms:
+    contract_list: Contract catalogue
+    dealer_ask: Dealer listing
+    list: Reseller listing (manufacturer list price)
+    retail_ask: Retail listing
+    bid_award: Public bid award
+    quote: Quote entered by hand
+    evidence_A: Transacted or primary figure
+    evidence_B: Analyst or bank estimate
+    evidence_C: Market report or blog
