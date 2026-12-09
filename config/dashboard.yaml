@@ -12,8 +12,7 @@ dashboard:
   confidence:
     window_months: 6
     strong:   {points: 10, sources: 3}   # at least this many price points from this many independent sources
-    moderate: {points: 5,  sources: 2}
-    # below "moderate" with at least one price point = thin
+    moderate: {points: 1,  sources: 1}   # any direct price point; set by Hari 9-Dec-26 (was 5 points / 2 sources, with a "thin" level below it)
     # no price point, but an earlier observed or published price moved by the model = indirect
     # no price point and only the workbook $K/MW placeholder moved by the model = proxy only
 

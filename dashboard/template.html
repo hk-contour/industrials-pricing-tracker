@@ -16,9 +16,8 @@
   /* evidence scale, weakest to strongest: solid for marks, tint + ink for cells */
   --c0: #c2273d; --c0-bg: #f8d3d8; --c0-ink: #7a1123;
   --c1: #dd6b20; --c1-bg: #fbdcc6; --c1-ink: #7a360a;
-  --c2: #c79806; --c2-bg: #f9ecb4; --c2-ink: #654b00;
-  --c3: #5f9e1a; --c3-bg: #def0c4; --c3-ink: #2f5208;
-  --c4: #12803f; --c4-bg: #c9eed8; --c4-ink: #0a4a23;
+  --c2: #5f9e1a; --c2-bg: #def0c4; --c2-ink: #2f5208;
+  --c3: #12803f; --c3-bg: #c9eed8; --c3-ink: #0a4a23;
   /* OEM line colours, kept apart from the evidence hues; --ref is the reported index */
   --s0: #4534c9; --s1: #b0308f; --s2: #0d7f93; --s3: #50505a; --ref: #8d8d97;
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
@@ -31,9 +30,8 @@
     --bar: #08080a; --bar-fg: #ececf0; --bar-muted: #8c8c98;
     --c0: #e5566b; --c0-bg: #4a1620; --c0-ink: #f8bcc5;
     --c1: #ea8a4a; --c1-bg: #4a2810; --c1-ink: #f7c8a4;
-    --c2: #d9ad26; --c2-bg: #41340b; --c2-ink: #f2dc8f;
-    --c3: #8cbf33; --c3-bg: #29390f; --c3-ink: #cde59a;
-    --c4: #2fa861; --c4-bg: #113822; --c4-ink: #9fe0b9;
+    --c2: #8cbf33; --c2-bg: #29390f; --c2-ink: #cde59a;
+    --c3: #2fa861; --c3-bg: #113822; --c3-ink: #9fe0b9;
     --s0: #a99cff; --s1: #e58ccb; --s2: #55c4d6; --s3: #b9b9c4; --ref: #7d7d88;
     color-scheme: dark;
   }
@@ -43,9 +41,8 @@
   --bar: #08080a; --bar-fg: #ececf0; --bar-muted: #8c8c98;
   --c0: #e5566b; --c0-bg: #4a1620; --c0-ink: #f8bcc5;
   --c1: #ea8a4a; --c1-bg: #4a2810; --c1-ink: #f7c8a4;
-  --c2: #d9ad26; --c2-bg: #41340b; --c2-ink: #f2dc8f;
-  --c3: #8cbf33; --c3-bg: #29390f; --c3-ink: #cde59a;
-  --c4: #2fa861; --c4-bg: #113822; --c4-ink: #9fe0b9;
+  --c2: #8cbf33; --c2-bg: #29390f; --c2-ink: #cde59a;
+  --c3: #2fa861; --c3-bg: #113822; --c3-ink: #9fe0b9;
   --s0: #a99cff; --s1: #e58ccb; --s2: #55c4d6; --s3: #b9b9c4; --ref: #7d7d88;
   color-scheme: dark;
 }
@@ -74,15 +71,14 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .l1 { --k: var(--c1); --kb: var(--c1-bg); --ki: var(--c1-ink); }
 .l2 { --k: var(--c2); --kb: var(--c2-bg); --ki: var(--c2-ink); }
 .l3 { --k: var(--c3); --kb: var(--c3-bg); --ki: var(--c3-ink); }
-.l4 { --k: var(--c4); --kb: var(--c4-bg); --ki: var(--c4-ink); }
 .meter { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; vertical-align: -2px; }
 .meter i { width: 4px; background: var(--line); }
-.meter i:nth-child(1) { height: 6px; } .meter i:nth-child(2) { height: 8px; } .meter i:nth-child(3) { height: 10px; } .meter i:nth-child(4) { height: 12px; } .meter i:nth-child(5) { height: 14px; }
+.meter i:nth-child(1) { height: 5px; } .meter i:nth-child(2) { height: 8px; } .meter i:nth-child(3) { height: 11px; } .meter i:nth-child(4) { height: 14px; }
 .meter i.on { background: var(--k); }
 .lvl { display: inline-flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; white-space: nowrap; }
 
 /* evidence tiles: summary and filter in one */
-.tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); }
 .tile { text-align: left; border: 0; background: var(--surface); padding: 12px 14px 12px 16px; cursor: pointer; display: flex; flex-direction: column; gap: 3px; border-left: 5px solid var(--k); min-width: 0; }
 .tile:hover { background: var(--sunk); }
 .tile[aria-pressed="true"] { background: var(--kb); color: var(--ki); }
@@ -138,7 +134,8 @@ td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
 .cell { display: block; width: 100%; min-width: 54px; border: 0; padding: 5px 2px 4px; cursor: pointer; background: var(--kb); color: var(--ki); border-top: 3px solid var(--k); font: 500 12px var(--mono); font-variant-numeric: tabular-nums; }
 .cell small { display: block; font-size: 10px; font-weight: 400; opacity: .85; }
 .cell.obs { font-weight: 600; }
-.cell.obs::before { content: "\25CF  "; font-size: 8px; vertical-align: 1px; }
+.cell { position: relative; }
+.cell.obs::after { content: ""; position: absolute; top: 3px; right: 3px; width: 6px; height: 6px; border-radius: 50%; background: var(--ki); }
 .cell.dim { opacity: .22; }
 .cell:hover { filter: brightness(.95); }
 .cell[aria-pressed="true"] { outline: 2.5px solid var(--fg); outline-offset: -1px; }
@@ -255,13 +252,12 @@ const D = /*TRACKER_DATA*/null;
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const MON = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
   const ml = m => MON[+m.slice(5) - 1] + "-" + m.slice(2, 4);
-  const LNAME = ["Proxy only", "Indirect", "Thin", "Moderate", "Strong"];
+  const LNAME = ["Proxy only", "Indirect", "Moderate", "Strong"];
   const T = D.thresholds;
   const LDESC = [
     "No price point. A placeholder $K per MW figure, moved by commodity prices.",
     "No price point in the window. An older observed or published price, moved by the model.",
-    "At least one price point, but below the moderate bar. Includes several prices from one source.",
-    `${T.moderate.points}+ price points from ${T.moderate.sources}+ independent sources.`,
+    `At least ${T.moderate.points} direct price point${T.moderate.points === 1 ? "" : "s"}, but fewer than ${T.strong.points} or from fewer than ${T.strong.sources} sources.`,
     `${T.strong.points}+ price points from ${T.strong.sources}+ independent sources.`];
   const SCOL = ["var(--s0)", "var(--s1)", "var(--s2)", "var(--s3)"];
   const companies = Object.keys(D.companies);
@@ -270,7 +266,7 @@ const D = /*TRACKER_DATA*/null;
   const fmt = (v, r) => r.unit === "$K per MW" ? "$" + Math.round(v).toLocaleString("en-US") + "K"
     : "$" + (v < 100 ? v.toFixed(2) : Math.round(v).toLocaleString("en-US"));
   const pct = (a, b) => { const x = (a / b - 1) * 100; return (x >= 0 ? "+" : "") + x.toFixed(1) + "%"; };
-  const meter = l => `<span class="meter l${l}" aria-hidden="true">${[0, 1, 2, 3, 4].map(i => `<i${i <= l ? ' class="on"' : ""}></i>`).join("")}</span>`;
+  const meter = l => `<span class="meter l${l}" aria-hidden="true">${[0, 1, 2, 3].map(i => `<i${i <= l ? ' class="on"' : ""}></i>`).join("")}</span>`;
   const lvl = l => `<span class="lvl l${l}">${meter(l)}${LNAME[l]}</span>`;
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
   const lastM = D.months[D.months.length - 1];
@@ -284,14 +280,13 @@ const D = /*TRACKER_DATA*/null;
 
   /* ---------- summary tiles ---------- */
   function drawTiles() {
-    const latest = [0, 0, 0, 0, 0]; let all = 0;
+    const latest = [0, 0, 0, 0]; let all = 0;
     D.rows.forEach(r => r.cells.forEach(c => { all++; if (c.m === lastM) latest[c.lvl]++; }));
-    const nRows = D.rows.length, good = latest[3] + latest[4];
+    const nRows = D.rows.length, good = latest[2] + latest[3];
     const obs = D.rows.filter(r => r.cells.some(c => c.m === lastM && c.kind === "observed")).length;
-    $("headline").textContent = good ? `${good} of ${nRows} product rows have moderate or strong price evidence in ${ml(lastM)}`
-      : `No product row yet has ${T.moderate.points} price points from ${T.moderate.sources} sources; ${latest[0]} of ${nRows} rest on proxies alone`;
+    $("headline").textContent = `${good} of ${nRows} product rows have strong or moderate price evidence in ${ml(lastM)}: ${latest[3]} strong, ${latest[2]} moderate`;
     $("sumtext").textContent = `${nRows} product rows across ${companies.length} OEMs, ${all} monthly numbers. In ${ml(lastM)}, ${obs} rows have a price read that month.`;
-    $("tiles").innerHTML = [4, 3, 2, 1, 0].map(i => `<button type="button" class="tile l${i}" data-lv="${i}" aria-pressed="${state.lv === i}">
+    $("tiles").innerHTML = [3, 2, 1, 0].map(i => `<button type="button" class="tile l${i}" data-lv="${i}" aria-pressed="${state.lv === i}">
       <span class="lvl">${meter(i)}${LNAME[i]}</span><span class="n">${latest[i]} <small>of ${nRows} rows</small></span><span class="d">${esc(LDESC[i])}</span></button>`).join("");
   }
 
@@ -389,7 +384,7 @@ const D = /*TRACKER_DATA*/null;
     const h = c.how, ix = r.cells.indexOf(c), prev = r.cells[ix - 1], next = r.cells[ix + 1];
     let made;
     if (h.kind === "observed") {
-      made = `<p><strong>Observed.</strong> The median of ${h.n} ${esc((D.platforms[h.price_type] || h.price_type).toLowerCase())} price${h.n === 1 ? "" : "s"} for ${esc(h.basket)}, each divided by its size. ${h.fresh === h.n ? "All were read this month." : `${h.fresh} were read this month and the rest carried from an earlier read.`}</p>`;
+      made = `<p><strong>Observed.</strong> The median of ${h.n} ${esc((D.platforms[h.price_type] || h.price_type).toLowerCase())} price${h.n === 1 ? "" : "s"} for ${esc(h.basket)}, each divided by its size. ${h.fresh === h.n ? "All were read this month." : `${h.fresh} were read this month and the rest carried from an earlier read.`}${c.n > h.n ? ` The other ${c.n - h.n} price points listed below come from other sources and item types; they support the level but are not blended into it.` : ""}</p>`;
     } else if (h.kind === "carried") {
       made = `<p><strong>Modelled from an observed price.</strong> No full set of prices was read for ${ml(c.m)}, so the level observed in ${ml(h.base_month)} is moved by the change in the model index between the two months.</p>
         <div class="formula">${fmt(h.base, r)} (${ml(h.base_month)}) x ${h.index_m} / ${h.index_base} = ${fmt(c.v, r)}</div>
@@ -475,7 +470,8 @@ const D = /*TRACKER_DATA*/null;
     $("gaps").innerHTML = [
       k.reddit ? "" : "<li>Reddit is not connected. It needs API credentials before its threads can be read.</li>",
       "<li>X has not produced a usable price post for these products.</li>",
-      "<li>Large UPS, switchgear line-ups, busway and power modules are sold on quotes. No public price has been found for any of them, so those rows stay proxy only until quotes are entered by hand.</li>",
+      "<li>Complete switchgear line-ups, floor PDUs, integrated power modules and the largest UPS frames are sold on quotes. The LV rows are priced from rack PDUs, bus plugs and large breakers, not whole line-ups.</li>",
+      "<li>Some dealer prices are for re-certified or surplus stock. Those items say so in their name.</li>",
       "<li>Several manufacturer and reseller sites refuse automated reads, so price letters come mainly from distributors and trade sites.</li>"].join("");
   }
 

@@ -99,3 +99,636 @@ baskets:
     pattern: 'Item # 8925133 .{0,20}?\$([\d,]+\.\d\d) / each'
     items:
       - {sku: Liebert-CRV-34000BTU, size: 10}
+
+
+  # ---- Added 2026-12: more dealers, resellers and price lists, so each row has several
+  # independent price sources. The first basket listed for a row sets its level; the rest are
+  # supporting price points. Re-certified and surplus stock is labelled in the item name.
+  avendor_etn_ups_3ph_new_kva:
+    label: ups 3ph, new, Avendor
+    company: ETN
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: Avendor listed price
+    tier: B
+    items:
+    - {sku: 9AE420D005E20R0, size: 200, url: 'https://www.avendor.com/products/eaton-93pm-ups-480v-200kw-indgw-card-3-breaker-mbs-left-mount', pattern: 'SKU: 9AE420D005E20R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9AE416D029E22R0, size: 160, url: 'https://www.avendor.com/products/eaton-93pm-ups-480v-160kw-all-comm-cards-3-breaker-mbs', pattern: 'SKU: 9AE416D029E22R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9AD315D029E20R0, size: 150, url: 'https://www.avendor.com/products/eaton-93pm-ups-480v-150kw-all-communication-cards-3-breaker-mbs', pattern: 'SKU: 9AD315D029E20R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9AC210D025E20R0, size: 100, url: 'https://www.avendor.com/products/eaton-93pm-ups-480v-100kw-indgw-card-3-breaker-mbs', pattern: 'SKU: 9AC210D025E20R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9AC208P029A00R0, size: 80, url: 'https://www.avendor.com/products/eaton-93pm-480-277v-80kw-all-comm-cards-no-sidecar', pattern: 'SKU: 9AC208P029A00R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9GK832A029A00R1, size: 160, url: 'https://www.avendor.com/products/eaton-93pm-208v-160kw-all-comm-cards-8-power-modules', pattern: 'SKU: 9GK832A029A00R1 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9GF520A027E20R1, size: 100, url: 'https://www.avendor.com/products/eaton-93pm-100kw-tower-ups-1', pattern: 'SKU: 9GF520A027E20R1 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9GC312A029E20R1, size: 60, url: 'https://www.avendor.com/products/eaton-93pm-ups-208v-60kw-all-communication-cards-3-breaker-mbs', pattern: 'SKU: 9GC312A029E20R1 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9GC208A029E20R1, size: 40, url: 'https://www.avendor.com/products/eaton-93pm-40kw-tower-ups', pattern: 'SKU: 9GC208A029E20R1 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: CC55106060100R6, size: 550, url: 'https://www.avendor.com/products/eaton-9395-ups-550-kva-rated-isbm-2-upms-550-kva-rated', pattern: 'SKU: CC55106060100R6 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: CC45106060020R6, size: 450, url: 'https://www.avendor.com/products/eaton-9395-ups-550-kva-rated-isbm-2-upms-450-kva-rated-480v', pattern: 'SKU: CC45106060020R6 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: CC27106060120R6, size: 275, url: 'https://www.avendor.com/products/eaton-9395-ups-550-kva-rated-isbm-2-upms-275-kva-rated-system-voltage-480', pattern: 'SKU: CC27106060120R6 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: W750106060020R2, size: 500, url: 'https://www.avendor.com/products/eaton-9395h-ups-600-kw-rated-isbm-2-upms-500-kw-rated', pattern: 'SKU: W750106060020R2 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9EB06GG05001003, size: 60, url: 'https://www.avendor.com/products/eaton-93e-60kva-tower-ups', pattern: 'SKU: 9EB06GG05001003 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9EG04GG03001003, size: 40, url: 'https://www.avendor.com/products/eaton-93e-40kva-tower-ups-1', pattern: 'SKU: 9EG04GG03001003 Price: Sale price \$([\d,]+\.\d\d)'}
+  aztek_computers_su_fp_rdhx_new_door:
+    label: rdhx, new, Aztek Computers
+    company: SU FP
+    product: rdhx
+    unit: door
+    price_type: retail_ask
+    source: Aztek Computers listed price
+    tier: B
+    items:
+    - {sku: MCD-M4-42U600-4, size: 1, url: 'https://www.aztekcomputers.com/mcd-m4-42u600-4-42u-m4-chilled-door-with-full-plc-logic-control-motivair/p', pattern: 'Mfg\. Part: MCD-M4-42U600-4 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M8-42U600, size: 1, url: 'https://www.aztekcomputers.com/mcd-m8-42u600-m8-chilled-door-42u-600mm-20-29kw-with-full-plc-motivair/p', pattern: 'Mfg\. Part: MCD-M8-42U600 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M8-48U800, size: 1, url: 'https://www.aztekcomputers.com/mcd-m8-48u800-m8-chilled-door-48u800-20-29kw-full-plc-logic-motivair/p', pattern: 'Mfg\. Part: MCD-M8-48U800 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M12-42U600, size: 1, url: 'https://www.aztekcomputers.com/mcd-m12-42u600-m12-chilled-door-42u600-30-45kw-full-plc-control-motivair/p', pattern: 'Mfg\. Part: MCD-M12-42U600 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M12-42U800, size: 1, url: 'https://www.aztekcomputers.com/mcd-m12-42u800-m12-chilled-door-42u800-30-45kw-plc-control-unit-motivair/p', pattern: 'Mfg\. Part: MCD-M12-42U800 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M12-48U800, size: 1, url: 'https://www.aztekcomputers.com/mcd-m12-48u800-m12-chilled-door-48u800-with-full-plc-logic-motivair/p', pattern: 'Mfg\. Part: MCD-M12-48U800 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M14-48U600, size: 1, url: 'https://www.aztekcomputers.com/mcd-m14-48u600-m14-chilleddoor-48u600mm-motivair/p', pattern: 'Mfg\. Part: MCD-M14-48U600 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCD-M16-R2, size: 1, url: 'https://www.aztekcomputers.com/mcd-m16-r2-mcd-m16-chilleddoor-52u-800mm-motivair/p', pattern: 'Mfg\. Part: MCD-M16-R2 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+  maddox_transformer_market_mv_switchgear_xfmr_new_kva:
+    label: mv switchgear xfmr, new, Maddox Transformer
+    company: MARKET
+    applies_to: &id001 [ETN, SU FP]
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: Maddox Transformer listed price
+    tier: B
+    wayback: true
+    items:
+    - {sku: maddox-padmount-750kVA, size: 750, url: 'https://store.maddox.com/products/750-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-1000kVA, size: 1000, url: 'https://store.maddox.com/products/1000-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-1500kVA, size: 1500, url: 'https://store.maddox.com/products/1500-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-2000kVA, size: 2000, url: 'https://store.maddox.com/products/2000-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-2500kVA, size: 2500, url: 'https://store.maddox.com/products/2500-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-3000kVA, size: 3000, url: 'https://store.maddox.com/products/3000-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-3750kVA, size: 3750, url: 'https://store.maddox.com/products/3750-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+    - {sku: maddox-padmount-5000kVA, size: 5000, url: 'https://store.maddox.com/products/5000-kva-padmount-transformer', pattern: 'Starting at: \$([\d,]+)'}
+  bear_power_solutions_market_mv_switchgear_xfmr_new_kva:
+    label: mv switchgear xfmr, new, Bear Power Solutions
+    company: MARKET
+    applies_to: *id001
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: Bear Power Solutions listed price
+    tier: B
+    wayback: true
+    items:
+    - {sku: bear-padmount-750kVA, size: 750, url: 'https://bearpowersolutions.com/product/750-kva-three-phase-pad-mount-transformer/', pattern: '\b750 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-1000kVA, size: 1000, url: 'https://bearpowersolutions.com/product/1000-kva-three-phase-pad-mount-transformer/', pattern: '\b1000 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-1500kVA, size: 1500, url: 'https://bearpowersolutions.com/product/1500-kva-three-phase-pad-mount-transformer/', pattern: '\b1500 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-2000kVA, size: 2000, url: 'https://bearpowersolutions.com/product/2000-kva-three-phase-pad-mount-transformer/', pattern: '\b2000 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-2500kVA, size: 2500, url: 'https://bearpowersolutions.com/product/2500-kva-three-phase-pad-mount-transformer/', pattern: '\b2500 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-3000kVA, size: 3000, url: 'https://bearpowersolutions.com/product/3000-kva-three-phase-pad-mount-transformer/', pattern: '\b3000 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-3750kVA, size: 3750, url: 'https://bearpowersolutions.com/product/3750-kva-three-phase-pad-mount-transformer/', pattern: '\b3750 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+    - {sku: bear-padmount-5000kVA, size: 5000, url: 'https://bearpowersolutions.com/product/5000-kva-three-phase-pad-mount-transformer/', pattern: '\b5000 kVA Three-Phase Pad-Mount Transformer \$ ?([\d,]+\.\d\d) –'}
+  tecisoft_etn_ups_3ph_new_kva:
+    label: ups 3ph, new, TecISoft
+    company: ETN
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: TecISoft listed price
+    tier: B
+    items:
+    - {sku: 9PL15D0005E40R2, size: 150, url: 'https://www.tecisoft.com/products/eaton-93pm-ups-9pl15d0005e40r2-9pl15d0005e40r2', pattern: 'SKU: 9PL15D0005E40R2 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9PG10N0229E40R2, size: 100, url: 'https://www.tecisoft.com/products/eaton-93pm-100-kw-ups-9pg10n0229e40r2-9pg10n0229e40r2', pattern: 'SKU: 9PG10N0229E40R2 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9PG10D0007E20R2, size: 100, url: 'https://www.tecisoft.com/products/93pm-100kw-480v', pattern: 'SKU: 9PG10D0007E20R2 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9PA05D2005E20R2, size: 50, url: 'https://www.tecisoft.com/products/eaton-93pm-50-kw-ups-9pa05d2005e20r2-9pa05d2005e20r2', pattern: 'SKU: 9PA05D2005E20R2 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: 9GC308A027E21R0, size: 60, url: 'https://www.tecisoft.com/products/eaton-93pm-60-kw-ups', pattern: 'SKU: 9GC308A027E21R0 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: CA22106060000R6, size: 225, url: 'https://www.tecisoft.com/products/powerxpert-9395-ups-225kva', pattern: 'SKU: CA22106060000R6 Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: CC27106160110R6, size: 275, url: 'https://www.tecisoft.com/products/eaton-275kva-tower-ups', pattern: 'SKU: CC27106160110R6 Price: Sale price \$([\d,]+\.\d\d)'}
+  tecisoft_su_fp_ups_3ph_new_kva:
+    label: ups 3ph, new, TecISoft
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: TecISoft listed price
+    tier: B
+    items:
+    - {sku: GVSUPS100KGS, size: 100, url: 'https://www.tecisoft.com/products/apc-by-schneider-electric-galaxy-vs-ups-100kw-480v-for-external-batteries-start-up-5x8', pattern: 'SKU: GVSUPS100KGS Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: GVSUPS80KGSUS, size: 80, url: 'https://www.tecisoft.com/products/apc-galaxy-vs-ups-80kw-480v-taa-compliant', pattern: 'SKU: GVSUPS80KGSUS Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: GVSUPS60KGS, size: 60, url: 'https://www.tecisoft.com/products/apc-galaxy-vs-ups-60kw-480v-external-batteries', pattern: 'SKU: GVSUPS60KGS Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: GVSUPS40KGS, size: 40, url: 'https://www.tecisoft.com/products/apc-galaxy-vs-40kw-480v-ups-external-batteries', pattern: 'SKU: GVSUPS40KGS Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY100K100F, size: 100, url: 'https://www.tecisoft.com/products/apc-by-schneider-electric-symmetra-px-sy100k100f-100kva-tower-ups', pattern: 'SKU: SY100K100F Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY80K100F, size: 80, url: 'https://www.tecisoft.com/products/apc-by-schneider-electric-symmetra-px-sy80k100f-80kva-tower-ups', pattern: 'SKU: SY80K100F Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY50K100F, size: 50, url: 'https://www.tecisoft.com/products/apc-by-schneider-electric-symmetra-px-sy50k100f-50kva-tower-ups', pattern: 'SKU: SY50K100F Price: Sale price \$([\d,]+\.\d\d)'}
+  zeller_technologies_abb_drives_motors_new_hp:
+    label: drives motors, new, Zeller Technologies
+    company: ABB
+    product: drives_motors
+    unit: HP
+    price_type: dealer_ask
+    source: Zeller Technologies listed price
+    tier: B
+    items:
+    - {sku: ACS880-01-124A-5, size: 100, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-124a-5/', pattern: 'ABB ACS880-01-124A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+    - {sku: ACS880-01-180A-5, size: 150, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-180a-5/', pattern: 'ABB ACS880-01-180A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+    - {sku: ACS880-01-240A-5, size: 200, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-240a-5/', pattern: 'ABB ACS880-01-240A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+    - {sku: ACS880-01-302A-5, size: 250, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-302a-5/', pattern: 'ABB ACS880-01-302A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+    - {sku: ACS880-01-361A-5, size: 300, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-361a-5/', pattern: 'ABB ACS880-01-361A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+    - {sku: ACS880-01-414A-5, size: 350, url: 'https://www.zellertechnologies.com/shop/drives/ac/abb-acs880-01-414a-5/', pattern: 'ABB ACS880-01-414A-5 \$ ?([\d,]+\.\d\d) ACS880 AC Drive'}
+  aztek_computers_su_fp_chillers_crah_new_kw:
+    label: chillers crah, new, Aztek Computers
+    company: SU FP
+    product: chillers_crah
+    unit: kW
+    price_type: retail_ask
+    source: Aztek Computers listed price
+    tier: B
+    items:
+    - {sku: ACRD301S, size: 30, url: 'https://www.aztekcomputers.com/acrd301s-30kw-inrow-indoor-unit-300mm-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRD301S \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: ACRD301P, size: 30, url: 'https://www.aztekcomputers.com/acrd301p-inrow-dx-300mm-30kw-indoor-unit-200-240v-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRD301P \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: ACRH301S, size: 27, url: 'https://www.aztekcomputers.com/acrh301s-inrow-twin-coil-300mm-27kw-ind-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRH301S \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: ACRC301S, size: 40, url: 'https://www.aztekcomputers.com/acrc301s-apc-inrow-rc-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRC301S \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: ACRC600, size: 70, url: 'https://www.aztekcomputers.com/acrc600-apc-inrow-rc-cooling-system-42u-chilled-water-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRC600 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: ACRC601, size: 70, url: 'https://www.aztekcomputers.com/acrc601-inrow-rc-600mm-chilled-water-apc-schneider-electric/p', pattern: 'Mfg\. Part: ACRC601 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+  avendor_su_fp_ups_3ph_new_kva:
+    label: ups 3ph, new, Avendor
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: Avendor listed price
+    tier: B
+    items:
+    - {sku: GVMS225KGF65S, size: 225, url: 'https://www.avendor.com/products/apc-by-schneider-electric-galaxy-vm-ups-225-kva-single-phase-480-208-v-65-kaic-commissioning-5x8', pattern: 'SKU: GVMS225KGF65S Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: GVMPB225KG65S, size: 225, url: 'https://www.avendor.com/products/apc-by-schneider-electric-galaxy-vm-225kva-tower-ups', pattern: 'SKU: GVMPB225KG65S Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: GVSUPS120KGS, size: 120, url: 'https://www.avendor.com/products/apc-by-schneider-electric-galaxy-vs-120kva-modular-ups', pattern: 'SKU: GVSUPS120KGS Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY125K250DR-PD, size: 125, url: 'https://www.avendor.com/products/apc-symmetra-px-125kw-scalable-to-250kw-tower-ups', pattern: 'SKU: SY125K250DR\-PD Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY100K250DR-PD, size: 100, url: 'https://www.avendor.com/products/apc-symmetra-px-100kw-scalable-to-250kw-tower-ups', pattern: 'SKU: SY100K250DR\-PD Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SY100K100F, size: 100, url: 'https://www.avendor.com/products/apc-by-schneider-electric-symmetra-px-sy100k100f-100kva-tower-ups', pattern: 'SKU: SY100K100F Price: Sale price \$([\d,]+\.\d\d)'}
+  wallco_su_fp_ups_3ph_new_kva:
+    label: ups 3ph, new, Wallco
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: list
+    source: Wallco
+    tier: B
+    items:
+    - {sku: GVSUPS150KGS, size: 150, url: 'https://www.wallcoinc.com/APC_GVSUPS150KGS_Galaxy_VS_p/gvsups150kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS150KGS '}
+    - {sku: GVSUPS120KGS, size: 120, url: 'https://www.wallcoinc.com/APC_GVSUPS120KGS_p/gvsups120kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS120KGS '}
+    - {sku: GVSUPS100KGS, size: 100, url: 'https://www.wallcoinc.com/APC_GVSUPS100KGS_p/gvsups100kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS100KGS '}
+    - {sku: GVSUPS80KGS, size: 80, url: 'https://www.wallcoinc.com/APC_GVSUPS80KGS_p/gvsups80kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS80KGS '}
+    - {sku: GVSUPS60KGS, size: 60, url: 'https://www.wallcoinc.com/APC_GVSUPS60KGS_p/gvsups60kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS60KGS '}
+    - {sku: GVSUPS40KGS, size: 40, url: 'https://www.wallcoinc.com/APC_GVSUPS40KGS_p/gvsups40kgs.htm', pattern: 'APC List Price: \$([\d,]+\.\d\d) \$ Manufacturer: : APC Product Code : GVSUPS40KGS '}
+  standard_electric_supply_abb_drives_motors_new_hp:
+    label: drives motors, new, Standard Electric Supply
+    company: ABB
+    product: drives_motors
+    unit: HP
+    price_type: dealer_ask
+    source: Standard Electric Supply listed price
+    tier: B
+    items:
+    - {sku: ACS880-01-124A-5, size: 100, url: 'https://www.standardelectricsupply.com/ABB-ACS880-01-124A-5-AC-Drive', pattern: 'Part Number # ACS880-01-124A-5 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: ACS880-01-180A-5, size: 150, url: 'https://www.standardelectricsupply.com/ABB-ACS880-01-180A-5-AC-Drive', pattern: 'Part Number # ACS880-01-180A-5 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: ACS880-01-240A-5, size: 200, url: 'https://www.standardelectricsupply.com/ABB-ACS880-01-240A-5-AC-Drive', pattern: 'Part Number # ACS880-01-240A-5 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: ACS880-01-302A-5, size: 250, url: 'https://www.standardelectricsupply.com/ABB-ACS880-01-302A-5-AC-Drive', pattern: 'Part Number # ACS880-01-302A-5 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: ACS880-01-414A-5, size: 350, url: 'https://www.standardelectricsupply.com/ABB-ACS880-01-414A-5-AC-Drive', pattern: 'Part Number # ACS880-01-414A-5 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+  cdw_su_fp_chillers_crah_new_kw:
+    label: chillers crah, new, CDW
+    company: SU FP
+    product: chillers_crah
+    unit: kW
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: ACRC301S, size: 40, url: 'https://www.cdw.com/product/x/3344711', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # ACRC301S CDW'}
+    - {sku: ACRC600, size: 70, url: 'https://www.cdw.com/product/x/6340443', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # ACRC600 CDW'}
+    - {sku: ACRC601, size: 70, url: 'https://www.cdw.com/product/x/8413678', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # ACRC601 CDW'}
+    - {sku: ACRC601P, size: 70, url: 'https://www.cdw.com/product/x/4533489', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # ACRC601P CDW'}
+    - {sku: ACRC602P, size: 70, url: 'https://www.cdw.com/product/x/9306961', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # ACRC602P CDW'}
+  western_powerline_supply_market_mv_switchgear_xfmr_new_kva:
+    label: mv switchgear xfmr, new, Western Powerline Supply
+    company: MARKET
+    applies_to: *id001
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: Western Powerline Supply listed price
+    tier: B
+    wayback: true
+    items:
+    - {sku: wps-padmount-750kVA, size: 750, url: 'https://www.westernpowerlinesupply.com/shop/p/750kva', pattern: '750 KVA-Three Phase Pad Mounted Transformer \$([\d,]+\.\d\d)'}
+    - {sku: wps-padmount-1000kVA, size: 1000, url: 'https://www.westernpowerlinesupply.com/shop/p/1000kva', pattern: '1000 KVA-Three Phase Pad Mounted Transformer \$([\d,]+\.\d\d)'}
+    - {sku: wps-padmount-1500kVA, size: 1500, url: 'https://www.westernpowerlinesupply.com/shop/p/1500kva', pattern: '1500 KVA-Three Phase Pad Mounted Transformer \$([\d,]+\.\d\d)'}
+    - {sku: wps-padmount-2000kVA, size: 2000, url: 'https://www.westernpowerlinesupply.com/shop/p/2000kva', pattern: '2000 KVA-Three Phase Pad Mounted Transformer \$([\d,]+\.\d\d)'}
+    - {sku: wps-padmount-2500kVA, size: 2500, url: 'https://www.westernpowerlinesupply.com/shop/p/2500kva', pattern: '2500 KVA-Three Phase Pad Mounted Transformer \$([\d,]+\.\d\d)'}
+  cdw_su_fp_rack_pdu_new_kw:
+    label: rack pdu, new, CDW
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: kW
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: APDU10452ME, size: 17.3, url: 'https://www.cdw.com/product/apc-netshelter-rack-pdu-advanced-metered-3phase-17.3kw-208v-60a-460p9/6912577', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # APDU10452ME CDW'}
+    - {sku: APDU11452ME, size: 17.3, url: 'https://www.cdw.com/product/apc-netshelter-rack-pdu-advanced-gen-2-metered-3phase-17.3kw-208v-60a/8344277', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # APDU11452ME CDW'}
+    - {sku: APDU11452SW, size: 17.3, url: 'https://www.cdw.com/product/apc-netshelter-rack-pdu-advanced-gen-2-switched-3phase-17.3kw-208v-60a/8353768', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # APDU11452SW CDW'}
+    - {sku: APDU11452SM, size: 17.3, url: 'https://www.cdw.com/product/apc-netshelter-rack-pdu-advanced-gen-2-switched-metered-outlet-3phase-17/8362044', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # APDU11452SM CDW'}
+  tecisoft_vrt_ups_3ph_new_kva:
+    label: ups 3ph, new, TecISoft
+    company: VRT
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: TecISoft listed price
+    tier: B
+    items:
+    - {sku: EXSV-40KTN, size: 40, url: 'https://www.tecisoft.com/products/vertiv-liebert-exs-40kva-three-phase-ups', pattern: 'SKU: EXSV\-40KTN Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: EXSV-40KN, size: 40, url: 'https://www.tecisoft.com/products/vertiv-liebert-exs-v-model-exsv-40kn-40kw-ups', pattern: 'SKU: EXSV\-40KN Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: EXSV-30KN, size: 30, url: 'https://www.tecisoft.com/products/vertiv-liebert-exs-v-model-exsv-30kn-30kw-ups', pattern: 'SKU: EXSV\-30KN Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: EXSV-20KN, size: 20, url: 'https://www.tecisoft.com/products/vertiv-liebert-exs-exsv-20kn-20kva-ups', pattern: 'SKU: EXSV\-20KN Price: Sale price \$([\d,]+\.\d\d)'}
+  aztek_computers_su_fp_cdu_new_kw:
+    label: cdu, new, Aztek Computers
+    company: SU FP
+    product: cdu
+    unit: kW
+    price_type: retail_ask
+    source: Aztek Computers listed price
+    tier: B
+    items:
+    - {sku: MCDU-75-6-60, size: 270, url: 'https://www.aztekcomputers.com/mcdu-75-6-60-7-5hp-cooling-distribution-unit-270kw-120gpm-motivair/p', pattern: 'Mfg\. Part: MCDU-75-6-60 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCDU-75-6-30, size: 270, url: 'https://www.aztekcomputers.com/mcdu-75-6-30-7-5hp-cooling-distribution-unit-270kw-120gpm-motivair/p', pattern: 'Mfg\. Part: MCDU-75-6-30 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: MCDU-25-6-30, size: 270, url: 'https://www.aztekcomputers.com/mcdu-25-6-30-cdu-bottom-feed-5hp-270kw-motivair/p', pattern: 'Mfg\. Part: MCDU-25-6-30 \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+  cdw_etn_rack_pdu_new_kw:
+    label: rack pdu, new, CDW
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: kW
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: EVMA4609X, size: 17.3, url: 'https://www.cdw.com/product/eaton-g4-3-phase-managed-rack-pdu/7791187', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # EVMA4609X CDW'}
+    - {sku: EVMI4609X, size: 17.3, url: 'https://www.cdw.com/product/eaton-3-phase-metered-input-rack/7791183', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # EVMI4609X CDW'}
+    - {sku: EVMIG332X, size: 17.3, url: 'https://www.cdw.com/product/eaton-g4-3-phase-metered-input-rack-pdu-g4-240-415v-42-outlets-24a-32a/8056975', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # EVMIG332X CDW'}
+  cdw_su_fp_ups_3ph_new_kva:
+    label: ups 3ph, new, CDW
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: GVSUPS100KB5GS, size: 100, url: 'https://www.cdw.com/product/apc-by-schneider-electric-galaxy-vs-100kva-tower-ups/7154922', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # GVSUPS100KB5GS '}
+    - {sku: GVSUPS40KGS, size: 40, url: 'https://www.cdw.com/product/apc-by-schneider-electric-galaxy-vs-ups-40kw-480v-for-external-batteries-s/5672933', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # GVSUPS40KGS '}
+    - {sku: GVSUPS40KB5FS, size: 40, url: 'https://www.cdw.com/product/apc-galaxy-vs-ups-40kw-208v-9ah/8309301', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # GVSUPS40KB5FS '}
+  avendor_vrt_ups_3ph_new_kva:
+    label: ups 3ph, new, Avendor
+    company: VRT
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: Avendor listed price
+    tier: B
+    items:
+    - {sku: EXSV-40KN, size: 40, url: 'https://www.avendor.com/products/exs-40kva-ups-40kva-frame-with-internal-vrla-battery-and-is-unity-dp-network-c', pattern: 'SKU: EXSV\-40KN Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: EXSV-30KN, size: 30, url: 'https://www.avendor.com/products/exs-30kva-ups-40kva-frame-with-internal-vrla-battery-and-is-unity-dp-network-c', pattern: 'SKU: EXSV\-30KN Price: Sale price \$([\d,]+\.\d\d)'}
+    - {sku: EXS20KN, size: 20, url: 'https://www.avendor.com/products/exs-20kva-ups-with-internal-vrla-battery-and-is-unity-dp-network-communication-c', pattern: 'SKU: EXS20KN Price: Sale price \$([\d,]+\.\d\d)'}
+  aztek_computers_vrt_rdhx_new_kw:
+    label: rdhx, new, Aztek Computers
+    company: VRT
+    product: rdhx
+    unit: kW
+    price_type: retail_ask
+    source: Aztek Computers listed price
+    tier: B
+    items:
+    - {sku: CRD100-0D00A, size: 10, url: 'https://www.aztekcomputers.com/crd100-0d00a-liebert-crv-10kw-row-based-unit-vertiv/p', pattern: 'Mfg\. Part: CRD100-0D00A \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+    - {sku: CRD101-0D00A, size: 10, url: 'https://www.aztekcomputers.com/crd101-0d00a-liebert-crv-10kw-row-based-unit-vertiv/p', pattern: 'Mfg\. Part: CRD101-0D00A \|.{0,220}?Condition: New \$([\d,]+(?:\.\d+)?)'}
+  cdw_vrt_rack_pdu_new_kw:
+    label: rack pdu, new, CDW
+    company: VRT
+    product: lv_switchgear_busway_pdu
+    unit: kW
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: VP4N60AE, size: 17.2, url: 'https://www.cdw.com/product/vertiv-geist-monitored-rack-pdu-with-next-generation-imd-60a-208v-delta/8047524', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # VP4N60AE CDW'}
+    - {sku: VP4UV0A2, size: 22, url: 'https://www.cdw.com/product/vertiv-geist-universal-rack-pdu-with-next-generation-imd-32a-63a-22kw-pow/8128738', pattern: '\$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # VP4UV0A2 CDW'}
+  pcnation_su_fp_ups_3ph_new_kva:
+    label: ups 3ph, new, PCNation
+    company: SU FP
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: PCNation listed price
+    tier: B
+    items:
+    - {sku: GVSUPS80KGS, size: 80, url: 'https://www.pcnation.com/apc-gvsups80kgs-6516ag', pattern: 'MFG# GVSUPS80KGS (?:[A-Za-z ]{0,30})?\$([\d,]+\.\d\d)'}
+    - {sku: GVSUPS80KB5GS, size: 80, url: 'https://www.pcnation.com/apc-by-schneider-electric-gvsups80kb5gs-pna10w2gr', pattern: 'MFG# GVSUPS80KB5GS (?:[A-Za-z ]{0,30})?\$([\d,]+\.\d\d)'}
+  cdw_etn_ups_3ph_new_kva:
+    label: ups 3ph, new, CDW
+    company: ETN
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: 9GC308A029E20R1, size: 40, url: 'https://www.cdw.com/product/eaton-93pm-l-ups-40-kw/7921691', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # 9GC308A029E20R1 '}
+  pcnation_etn_ups_3ph_new_kva:
+    label: ups 3ph, new, PCNation
+    company: ETN
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: PCNation listed price
+    tier: B
+    items:
+    - {sku: 9GC310A029H20R1, size: 50, url: 'https://www.pcnation.com/eaton-9gc310a029h20r1-nj7800', pattern: 'MFG# 9GC310A029H20R1 (?:[A-Za-z ]{0,30})?\$([\d,]+\.\d\d)'}
+  cdw_vrt_ups_3ph_new_kva:
+    label: ups 3ph, new, CDW
+    company: VRT
+    product: ups_3ph
+    unit: kVA
+    price_type: retail_ask
+    source: CDW listed price
+    tier: B
+    items:
+    - {sku: EXSV-40KTN, size: 40, url: 'https://www.cdw.com/product/vertiv-liebert-exs-v-model-ups-tower-40kva-40kw-208-120vac-220-127vac-3-p/7872947', pattern: '\$[\d,]+\.\d\d \$([\d,]+\.\d\d) Sign in for your price Add To Cart Mfg # EXSV\-40KTN '}
+  standard_electric_supply_su_fp_busway_new_a:
+    label: busway, new, Standard Electric Supply
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: retail_ask
+    source: Standard Electric Supply listed price
+    tier: B
+    items:
+    - {sku: AP50410, size: 400, url: 'https://www.standardelectricsupply.com/Square-D-AP50410-I-Line-Plug-In-Busway', pattern: 'Part Number # AP50410 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: CP30410, size: 400, url: 'https://www.standardelectricsupply.com/Square-D-CP30410-I-Line-Plug-In-Busway', pattern: 'Part Number # CP30410 SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: PBQ3640G, size: 400, url: 'https://www.standardelectricsupply.com/Square-D-PBQ3640G-I-Line-Ii-Busway-Fusible-Plug-In-Unit', pattern: 'Part Number # PBQ3640G SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: PBQ3660G, size: 600, url: 'https://www.standardelectricsupply.com/Square-D-PBQ3660G-I-Line-Busway-Fusible-Plug-In-Unit', pattern: 'Part Number # PBQ3660G SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: PBQ4660G, size: 600, url: 'https://www.standardelectricsupply.com/Square-D-PBQ4660G-I-Line-Fusible-Busway-Plug-In-Unit', pattern: 'Part Number # PBQ4660G SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: PTB316GH, size: 1600, url: 'https://www.standardelectricsupply.com/Square-D-PTB316GH-I-Line-Busway-Tap-Box', pattern: 'Part Number # PTB316GH SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+  breaker_outlet_abb_busway_new_a:
+    label: busway, new, Breaker Outlet
+    company: ABB
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: SB366RG, size: 600, url: 'https://www.breakeroutlet.com/products/sb366rg-600a-ge-fusible-bus-plug-unit-by-abb', pattern: 'SKU: SB366RG (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+    - {sku: SB466RG, size: 600, url: 'https://www.breakeroutlet.com/products/sb466rg-600a-ge-spectra-series-fusible-busway-plug-in-unit', pattern: 'SKU: SB466RG (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  breaker_outlet_etn_busway_new_a:
+    label: busway, new, Breaker Outlet
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: P3BHFD3100, size: 100, url: 'https://www.breakeroutlet.com/products/p3bhfd3100-breaker-bus-plug-unit', pattern: 'SKU: P3BHFD3100 (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  breaker_outlet_su_fp_busway_new_a:
+    label: busway, new, Breaker Outlet
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: PBQ4640G, size: 400, url: 'https://www.breakeroutlet.com/products/pbq4640g-400a-600v-square-d-fusible-busway-plug-unit', pattern: 'SKU: PBQ4640G (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  standard_electric_supply_abb_breakers_new_a:
+    label: breakers, new, Standard Electric Supply
+    company: ABB
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: retail_ask
+    source: Standard Electric Supply listed price
+    tier: B
+    items:
+    - {sku: XT7SU312EEFF000XXX, size: 1200, url: 'https://www.standardelectricsupply.com/ABB-XT7SU312EEFF000XXX-Circuit-Breaker-600-VAC-1200-A-25-kA-Interrupt-3-Poles', pattern: 'Part Number # XT7SU312EEFF000XXX SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: XT7SU312EPFF000XXX, size: 1200, url: 'https://www.standardelectricsupply.com/2439153-ABB-XT7SU312EPFF000XXX', pattern: 'Part Number # XT7SU312EPFF000XXX SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: XT7SU380CEFF000XXX, size: 800, url: 'https://www.standardelectricsupply.com/2458835-ABB-XT7SU380CEFF000XXX', pattern: 'Part Number # XT7SU380CEFF000XXX SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+    - {sku: XT7HU312EDFF000XXX, size: 1200, url: 'https://www.standardelectricsupply.com/ABB-XT7HU312EDFF000XXX-Circuit-Breaker-600-VAC-VDC-65-kA-480-VAC-Interrupt-3-Poles-MCS-Trip', pattern: 'Part Number # XT7HU312EDFF000XXX SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+  breaker_outlet_etn_breakers_new_a:
+    label: breakers, new, Breaker Outlet
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: PDG43M0800TFAL, size: 800, url: 'https://www.breakeroutlet.com/products/pdg43m0800tfal-power-defense-800-amp-complete-eaton-circuit-breaker', pattern: 'SKU: PDG43M0800TFAL (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  standard_electric_supply_su_fp_breakers_new_a:
+    label: breakers, new, Standard Electric Supply
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: retail_ask
+    source: Standard Electric Supply listed price
+    tier: B
+    items:
+    - {sku: PJA36080U33A, size: 800, url: 'https://www.standardelectricsupply.com/Square-D-PJA36080U33A-I-Line-Powerpact-P-Molded-Case-Circuit-Breaker', pattern: 'Part Number # PJA36080U33A SKU # \d+ \$([\d,]+\.\d\d) / Each'}
+  vertiv_us_price_list_2026_02_01_vrt_rack_pdu_new_kw:
+    label: rack pdu, new, Vertiv US price list 2026-02-01
+    company: VRT
+    product: lv_switchgear_busway_pdu
+    unit: kW
+    price_type: list
+    source: Vertiv US price list 2026-02-01
+    tier: B
+    as_of: 2026-02
+    items:
+    - {sku: VP4N60AE, size: 17.2, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP4N60AE rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+    - {sku: VP7N60A9, size: 17.2, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP7N60A9 rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+    - {sku: VP4UV0A2, size: 22, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP4UV0A2 rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+    - {sku: VP4N6037, size: 34.5, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP4N6037 rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+    - {sku: VP4U60A2, size: 43.4, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP4U60A2 rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+    - {sku: VP7UA0A0, size: 57.6, url: 'https://www.clearwinds.net/wp-content/uploads/2026/03/Vertiv-Price-List-February-01-2026-v2.pdf', pattern: 'VP7UA0A0 rPDU,[^$]*?([\d,]+\.\d\d)\$'}
+  emsco_su_fp_mv_switchgear_xfmr_reconditioned_kva:
+    label: mv switchgear xfmr, reconditioned, EMSCO
+    company: SU FP
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: EMSCO listed price
+    tier: B
+    items:
+    - {sku: MVDT372 (reconditioned), size: 750, url: 'https://www.emscomn.com/square-d-medium-voltage-dry-type-transformer-750-kva-2400-480y277-volt-3-phase-nema-1-rg', pattern: 'SKU: MVDT372 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT348 (reconditioned), size: 750, url: 'https://www.emscomn.com/square-d-7501000-kva-4160-208y120-volt-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT348 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT365 (reconditioned), size: 1500, url: 'https://www.emscomn.com/square-d-1500-kva-12470-480y277-volt-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT365 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT45 (reconditioned), size: 1500, url: 'https://www.emscomn.com/1500kva-13800-480y277v-square-d-dry-type-transformer-45', pattern: 'SKU: MVDT45 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT338 (reconditioned), size: 1500, url: 'https://www.emscomn.com/square-d-sorgel-1500kva-13200-480y277-volt-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT338 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT336 (reconditioned), size: 1500, url: 'https://www.emscomn.com/square-dsorgel-15002000kva-13200-480y277v-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT336 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT287 (reconditioned), size: 2000, url: 'https://www.emscomn.com/20002667kva-8320-480y277v-3ph-square-d-power-dry-insulated-dry-type-transformer-287', pattern: 'SKU: MVDT287 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT366 (reconditioned), size: 2000, url: 'https://www.emscomn.com/square-d-power-cast-ii-20002667-kva-6900-480y277-volt-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT366 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT373 (reconditioned), size: 2500, url: 'https://www.emscomn.com/square-d-medium-voltage-dry-type-transformer-25003333-kva-13800-480y277-volt-3-phase-nema-1-rg', pattern: 'SKU: MVDT373 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT311 (reconditioned), size: 2500, url: 'https://www.emscomn.com/square-d-25003333kva-12470-480y277v-medium-voltage-dry-type-transformer', pattern: 'SKU: MVDT311 \$([\d,]+\.\d\d)'}
+  emsco_etn_mv_switchgear_xfmr_reconditioned_kva:
+    label: mv switchgear xfmr, reconditioned, EMSCO
+    company: ETN
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: EMSCO listed price
+    tier: B
+    items:
+    - {sku: MVDT367 (reconditioned), size: 750, url: 'https://www.emscomn.com/eaton-7501000-kva-13800-480y277-volt-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT367 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT306 (reconditioned), size: 1000, url: 'https://www.emscomn.com/cutler-hammer-1000kva-6900-480y277v-medium-voltage-dry-type-transformer', pattern: 'SKU: MVDT306 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT370 (reconditioned), size: 1500, url: 'https://www.emscomn.com/cutler-hammer-medium-voltage-dry-type-transformer-150020252700-kva-4160-480y277-volt-3-phase-nema-1-rg', pattern: 'SKU: MVDT370 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT325MVDT326 (reconditioned), size: 2000, url: 'https://www.emscomn.com/cutler-hammer-20002667kva-12470-480y277v-medium-voltage-dry-type-transformer-rg', pattern: 'SKU: MVDT325MVDT326 \$([\d,]+\.\d\d)'}
+  emsco_abb_mv_switchgear_xfmr_reconditioned_kva:
+    label: mv switchgear xfmr, reconditioned, EMSCO
+    company: ABB
+    product: mv_switchgear_xfmr
+    unit: kVA
+    price_type: dealer_ask
+    source: EMSCO listed price
+    tier: B
+    items:
+    - {sku: MVDT380 (reconditioned), size: 2500, url: 'https://www.emscomn.com/abb-2500-kva-13800v-480y277v-3-phase-dry-type-transformer-rg', pattern: 'SKU: MVDT380 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT254 (reconditioned), size: 1500, url: 'https://www.emscomn.com/abb-15002000kva-12470-480y277v-medium-voltage-dry-type-transformer', pattern: 'SKU: MVDT254 \$([\d,]+\.\d\d)'}
+    - {sku: MVDT142 (reconditioned), size: 1500, url: 'https://www.emscomn.com/15002000kva-12470y7200-2400v-abb-dry-type-transformer-142', pattern: 'SKU: MVDT142 \$([\d,]+\.\d\d)'}
+  relectric_etn_busway_reconditioned_a:
+    label: busway, reconditioned, Relectric
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: P3BHKD3350N (re-certified), size: 350, url: 'https://www.relectric.com/p3bhkd3350n', pattern: '^P3BHKD3350N .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: ITAP365 (re-certified), size: 400, url: 'https://www.relectric.com/itap365', pattern: '^ITAP365 .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: P3F365RGN (re-certified), size: 400, url: 'https://www.relectric.com/p3f365rgn', pattern: '^P3F365RGN .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+  relectric_su_fp_busway_reconditioned_a:
+    label: busway, reconditioned, Relectric
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: PBQ4640G (re-certified), size: 400, url: 'https://www.relectric.com/pbq4640g', pattern: '^PBQ4640G .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: PBQ3660G (re-certified), size: 600, url: 'https://www.relectric.com/pbq3660g', pattern: '^PBQ3660G .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+  relectric_abb_busway_surplus_a:
+    label: busway, surplus, Relectric
+    company: ABB
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: SB365RG (new surplus), size: 400, url: 'https://www.relectric.com/sb365rg', pattern: '^SB365RG .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: SB466RG (new surplus), size: 600, url: 'https://www.relectric.com/sb466rg', pattern: '^SB466RG .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+  breaker_outlet_etn_busway_reconditioned_a:
+    label: busway, reconditioned, Breaker Outlet
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: P3F364JGVSP (re-certified), size: 200, url: 'https://www.breakeroutlet.com/products/p3f364jgvsp-eaton-200-amp-pow-r-way-bus-plug', pattern: 'SKU: P3F364JGVSP-R (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  relectric_su_fp_busway_surplus_a:
+    label: busway, surplus, Relectric
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: PBQ4640G (new surplus), size: 400, url: 'https://www.relectric.com/pbq4640g', pattern: '^PBQ4640G .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+  breaker_outlet_abb_busway_reconditioned_a:
+    label: busway, reconditioned, Breaker Outlet
+    company: ABB
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: SB365RG (re-certified), size: 400, url: 'https://www.breakeroutlet.com/products/sb365rg-400a-ge-spectra-series-fusible-busway-plug-in-unit', pattern: 'SKU: SB365RG-R (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  relectric_abb_busway_reconditioned_a:
+    label: busway, reconditioned, Relectric
+    company: ABB
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: SB365RG (re-certified), size: 400, url: 'https://www.relectric.com/sb365rg', pattern: '^SB365RG .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+  relectric_etn_breakers_surplus_a:
+    label: breakers, surplus, Relectric
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: SBS616 (new surplus), size: 1600, url: 'https://www.relectric.com/sbs616', pattern: '^SBS616 .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: SBS630 (new surplus), size: 3000, url: 'https://www.relectric.com/sbs630', pattern: '^SBS630 .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: PDG43M0800TFAL (new surplus), size: 800, url: 'https://www.relectric.com/pdg43m0800tfal', pattern: '^PDG43M0800TFAL .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+  relectric_etn_breakers_reconditioned_a:
+    label: breakers, reconditioned, Relectric
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: MDS608 (re-certified), size: 800, url: 'https://www.relectric.com/mds608', pattern: '^MDS608 .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+    - {sku: SBS608 (re-certified), size: 800, url: 'https://www.relectric.com/sbs608', pattern: '^SBS608 .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}
+  breaker_outlet_etn_breakers_reconditioned_a:
+    label: breakers, reconditioned, Breaker Outlet
+    company: ETN
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: MDN608 (re-certified), size: 800, url: 'https://www.breakeroutlet.com/products/mdn608-eaton-cutler-hammer-800-amp-power-circuit-breaker', pattern: 'SKU: MDN608-R (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  breaker_outlet_su_fp_breakers_reconditioned_a:
+    label: breakers, reconditioned, Breaker Outlet
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Breaker Outlet listed price
+    tier: B
+    items:
+    - {sku: PJP36080U33A (re-certified), size: 800, url: 'https://www.breakeroutlet.com/products/pjp36080u33a-800a-powerpact-square-d-circuit-breaker', pattern: 'SKU: PJP36080U33A-R (?:Barcode: \d+ )?Regular price \$[\d,.]+ Sale price \$([\d,]+\.\d\d)'}
+  relectric_su_fp_breakers_surplus_a:
+    label: breakers, surplus, Relectric
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: PJA36080U33A (new surplus), size: 800, url: 'https://www.relectric.com/pja36080u33a', pattern: '^PJA36080U33A .*?New Surplus more info Guaranteed New 1 Year Warranty \$([\d,]+\.\d\d)'}
+  relectric_su_fp_breakers_reconditioned_a:
+    label: breakers, reconditioned, Relectric
+    company: SU FP
+    product: lv_switchgear_busway_pdu
+    unit: A
+    price_type: dealer_ask
+    source: Relectric listed price
+    tier: B
+    items:
+    - {sku: PJA36080U33A (re-certified), size: 800, url: 'https://www.relectric.com/pja36080u33a', pattern: '^PJA36080U33A .*?RE-Certified more info INSPECTED & TESTED 1 Year Warranty \$([\d,]+\.\d\d)'}

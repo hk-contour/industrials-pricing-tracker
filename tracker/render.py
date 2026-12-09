@@ -166,7 +166,13 @@ def row_values(cfg: dict, prices: list, obs: list[Observation], inputs: dict, co
               for m, es in series.items()}
     est = {m: est_mod.estimate(cfg, company, row, m, wb_anchor, inputs, obs) for m in months}
     factor = {m: e["value"] / e["anchor"] for m, e in est.items() if e}
-    observed = {m: series[m][0] for m in months if series.get(m)}
+    # One basket sets the row's level in every month, so the level never jumps because a different
+    # source happened to be read. It is the first basket in config order with any usable month; other
+    # baskets for the same row are supporting price points (shown and counted, not blended in).
+    order = {b: i for i, b in enumerate(cfg["baskets"])}
+    have = sorted({e["basket"] for es in series.values() for e in es}, key=lambda b: order.get(b, len(order)))
+    lead = have[0] if have else None
+    observed = {m: e for m in months for e in series.get(m, []) if e["basket"] == lead}
     unit = (f"per {next(iter(observed.values()))['unit']}" if observed
             else next((e["unit"] for e in est.values() if e), ""))
     values: dict[str, tuple[float, bool, str]] = {}

@@ -10,6 +10,7 @@ import csv
 import hashlib
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from dataclasses import asdict, dataclass, fields
@@ -125,6 +126,7 @@ def collect(cfg: dict, first_month: str, backfill: bool = False) -> list[Price]:
             reads: list[tuple[str, str, str]] = []  # (month, observed date, text)
             try:
                 if url not in cache:
+                    time.sleep(0.5)  # be polite: several baskets read many pages from one dealer
                     cache[url] = _paged(url, b.get("max_pages", 40)) if "{n}" in url else fetch_text(url)
                 reads.append((b.get("as_of", today.strftime("%Y-%m")),
                               f"{b['as_of']}-01" if b.get("as_of") else today.isoformat(), cache[url]))

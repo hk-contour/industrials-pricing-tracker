@@ -19,7 +19,7 @@ from .ledger import ROOT
 
 TEMPLATE = ROOT / "dashboard" / "template.html"
 SLOT = "/*TRACKER_DATA*/null"
-LEVELS = ["proxy", "indirect", "thin", "moderate", "strong"]  # index = confidence score 0..4
+LEVELS = ["proxy", "indirect", "moderate", "strong"]  # index = confidence score 0..3
 
 
 def _gap(a: str, b: str) -> int:
@@ -28,10 +28,8 @@ def _gap(a: str, b: str) -> int:
 
 def _level(cc: dict, n: int, sources: int, kind: str) -> int:
     if n >= cc["strong"]["points"] and sources >= cc["strong"]["sources"]:
-        return 4
-    if n >= cc["moderate"]["points"] and sources >= cc["moderate"]["sources"]:
         return 3
-    if n >= 1:
+    if n >= cc["moderate"]["points"] and sources >= cc["moderate"]["sources"]:
         return 2
     return 0 if kind == "placeholder" else 1
 
